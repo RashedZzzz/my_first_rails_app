@@ -21,7 +21,8 @@ def classify(x):
     mall=bool(re.search(r'\bmall\b|centre|center|hotel|residence|tower|metro|souk|walk|hypermarket|cooperative',addr,re.I)) and not ind
     if wc and ind and not cons and not mall: return 'Wholesaler','wholesale category + industrial area'
     if online and not wc: return 'Retail Shop','online/delivery florist (consumer)'
-    if wc and not mall: return 'Possible Wholesaler','wholesale category but also retail signs - verify'
+    if wc and (ind or ch) and not mall: return 'Possible Wholesaler','wholesale category in trade area, but retail signs - verify'
+    if wc: return 'Retail Shop','tags itself wholesale but sits in a residential/mall area'
     if (ind or ch) and not cons and not mall and not online: return 'Possible Wholesaler','warehouse/trade area, no retail signs - verify'
     return 'Retail Shop','consumer shop signals' if (cons or mall) else 'no wholesale evidence'
 

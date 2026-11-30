@@ -3,7 +3,7 @@ CONS=r'gift|chocolate|cake|candy|dessert|balloon|bridal|perfume|souvenir|greetin
 WCAT={'Wholesale florist','Wholesaler','Importer','Wholesale market','Import export company'}
 IND=r'Ind\.|Industrial|Warehouse|warehouse|Shed|Ras Al Khor|Jebel Ali|Freezone|SAIF Zone|Al Ttay|Flower Center|Al Awir|Capitol Complex'
 CHINA=r'Dragon Mart|International City|England Cluster|China Cluster|France Cluster|Greece Cluster|Warsan First'
-OVR={'Vasees Flower Factory':('Wholesaler','same company as Vasees Flower Wholesale'),
+OVR={'Vasees Flower Factory':('Possible Wholesaler','retail-led: 599 consumer reviews, open till 2am, delivery; has separate wholesale branch in Ras Al Khor'),
 'Si Bonne LLC':('Not a buyer','gifts/nuts/baskets supplier'),'Yatai Flowers FZCO':('Not a buyer','artificial flowers/decor'),
 'Flower Power Dubai':('Retail Shop','online/delivery florist (consumer)'),'Buy Any Flowers Dubai':('Retail Shop','online/delivery florist (consumer)'),
 'Jory Flowers':('Retail Shop','neighbourhood flower shop (Mirdif)'),'Floral Story TR':('Wholesaler','directory + Google list it as wholesaler')}
@@ -15,9 +15,10 @@ def classify(x):
     if re.search(r'dubai flower cent',name,re.I): return 'Not a buyer','airport cargo/logistics hub'
     if re.search(r'wholesale|import|b2b|distribut|supply',name,re.I): return 'Wholesaler','name says wholesale/import'
     if ({'Artificial plant supplier','Silk plant shop','Flooring store'} & set(cats)) and not ({'Florist','Wholesale florist'} & set(cats)): return 'Not a buyer','artificial flowers/decor'
+    late=any(re.search(r'(1[01]|12)\s*PM\b|\bto\s*(1[0-2]|[1-5])\s*AM|24 hours|Open 24',h.get('hours') or '') for h in (x.get('openingHours') or []))
     wc=bool(WCAT & set(cats)); ind=bool(re.search(IND,addr)) and not re.search(r'Muwaileh',addr); ch=bool(re.search(CHINA,addr))
     online=bool(re.search(r'\.com|\.ae\b|online|same.day|roses dubai|800',name,re.I)) or ('Flower delivery' in cats and not wc)
-    cons=bool(re.search(CONS,' '.join(cats),re.I)) or bool(re.search(r'flower shop|gifts?\b|boutique|studio|delivery|florist in|luxury',name,re.I))
+    cons=late or bool(re.search(CONS,' '.join(cats),re.I)) or bool(re.search(r'flower shop|gifts?\b|boutique|studio|delivery|florist in|luxury',name,re.I))
     mall=bool(re.search(r'\bmall\b|centre|center|hotel|residence|tower|metro|souk|walk|hypermarket|cooperative',addr,re.I)) and not ind
     if wc and ind and not cons and not mall: return 'Wholesaler','wholesale category + industrial area'
     if online and not wc: return 'Retail Shop','online/delivery florist (consumer)'

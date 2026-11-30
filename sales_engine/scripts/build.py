@@ -8,10 +8,10 @@ LEADS=[
 ("Floral Trading Company LLC","Sharjah","Wholesaler","+971564117152","","",None,"Web directory","New","TOP LEAD. Est. 1998, market leader. Ind. Area 11 near National Paints. Landline +97165344993"),
 ("Floral Story Trading","Sharjah","Wholesaler","+971501437599","floralshopuae.com","",None,"Web directory","New","TOP LEAD. Wholesale fresh flowers, Industrial Area 10"),
 ("Lotus Flowers Trading LLC","Sharjah","Wholesaler","+971588809162","@lutos_flowers_tr_llc","",None,"Instagram","New","TOP LEAD. Wholesale cut flowers & plants, UAE-wide delivery"),
-("Samatha Flowers Trading LLC","Sharjah","Wholesaler","+971506502296","","",None,"Web directory","New","Near Jamal Abdul Nasser St. Wholesale status unconfirmed"),
-("Floral Square TR","Sharjah","Wholesaler","","","",None,"Web directory","New","Ind. Area 11, Plot 5865 Shed 2. Need mobile number"),
-("Emerald Flowers Trading","Sharjah","Wholesaler","","","",None,"Web directory","New","Landline +97165749116 - call to get WhatsApp number"),
-("Holland Natural Flowers Trading","Sharjah","Wholesaler","","","",None,"Web directory","New","Landline +97165638830 - call to get WhatsApp number"),
+("Samatha Flowers Trading LLC","Sharjah","Retail Shop","+971506502296","","",None,"Web directory","New","Near Jamal Abdul Nasser St. Wholesale status unconfirmed"),
+("Floral Square TR","Sharjah","Possible Wholesaler","","","",None,"Web directory","New","Ind. Area 11, Plot 5865 Shed 2. Need mobile number"),
+("Emerald Flowers Trading","Sharjah","Possible Wholesaler","","","",None,"Web directory","New","Landline +97165749116 - call to get WhatsApp number"),
+("Holland Natural Flowers Trading","Sharjah","Possible Wholesaler","","","",None,"Web directory","New","Landline +97165638830 - call to get WhatsApp number"),
 ("Savannah Flowers","Sharjah","Retail Shop","","","",None,"Web directory","New","Muwaileh Commercial. Need number"),
 ("Rukn Muwaileh Flowers LLC","Sharjah","Retail Shop","","","",None,"Web directory","New","Muwaileh Commercial. Need number"),
 ("Blooms Flowers Shop","Sharjah","Retail Shop","","bloomsflowerssharjah.com","",None,"Website","New","Muwaileh. Get number from website"),
@@ -21,7 +21,7 @@ LEADS=[
 ("Firenze Flora Trading LLC","Dubai","Importer","","firenzeflora.ae","",None,"Website","New","Importer/wholesaler since 2009, Ras Al Khor Ind. 1. Get number from website"),
 ("Quality Flowers Trading LLC","Dubai","Wholesaler","","qualityflowers.ae","",None,"Website","New","Wholesale to florists & events since 2015. Get number from website"),
 ("Barcelona Flowers","Dubai","Wholesaler","","barcelonaflowers.ae","",None,"Website","New","Supplies retail florists. Get number from website"),
-("Rose Art Flowers","Dubai","Wholesaler","","roseart.ae","",None,"Website","New","Wholesale roses, Al Quoz 3 Goshi City S39"),
+("Rose Art Flowers","Dubai","Possible Wholesaler","","roseart.ae","",None,"Website","New","Wholesale roses, Al Quoz 3 Goshi City S39"),
 ("Gulf Flowers","Dubai","Wholesaler","","gulf.flowers","",None,"Website","New","Bulk one-bud roses, wholesale orders"),
 ("Laflora","Dubai","Retail Shop","","laflora.ae","",None,"Website","New","Online florist, bulk 100-1000 rose orders for events"),
 ("Ferns N Petals","Dubai","Retail Shop","+971563588918","","",None,"Web directory","New","Al Quoz Ind. 3. Big online gifting brand - high volume"),
@@ -59,8 +59,8 @@ for o in json.load(open('/tmp/claude-0/-home-user-my-first-rails-app/85640a0b-12
     k=dg(o['mob'] or re.sub(r'^Landline (\S+).*$',r'\1',o['notes']) if o['notes'].startswith('Landline') else o['mob'])
     if (k and k in have) or o['name'].lower()[:12] in have: continue
     have.add(k); have.add(o['name'].lower()[:12])
-    st='Not Interested' if o['type']=='Competitor' else 'New'
-    nt=('DO NOT CONTACT - competitor. ' if o['type']=='Competitor' else '')+o['notes']
+    st='Not Interested' if o['type'] in ('Competitor','Not a buyer') else 'New'
+    nt=({'Competitor':'DO NOT CONTACT - competitor. ','Not a buyer':'SKIP - not a fresh-flower buyer. '}.get(o['type'],''))+o['notes']
     ROWS.append([o['name'],o['area'],o['type'],o['mob'],o['web'],o['maps'],o['rating'],'Google Maps',st,None,None,None,None,None,nt,o['rc']]); added+=1
 print('added',added)
 def base(n):
@@ -69,20 +69,20 @@ def base(n):
     return ' '.join(n.split()[:2])
 import collections
 cnt=collections.Counter(base(r[0]) for r in ROWS)
-TP={'Importer':30,'Wholesaler':30,'Events':20,'Hotel':20,'Supermarket':15,'Retail Shop':10,'Other':5,'Competitor':0}
+TP={'Importer':30,'Wholesaler':30,'Possible Wholesaler':20,'Events':20,'Retail Shop':10,'Other':5,'Not a buyer':0,'Competitor':0}
 def rvp(v): return 30 if v>=500 else 22 if v>=200 else 15 if v>=50 else 8 if v>=10 else 3
 def brp(b): return 20 if b>=3 else 12 if b==2 else 0
 for r in ROWS:
     b=cnt[base(r[0])] if base(r[0]) else 1
     r.append(b)
-    r.append(0 if r[2]=='Competitor' else TP.get(r[2],5)+rvp(r[15] or 0)+brp(b)+(10 if r[4] else 0)+(10 if 'delivery' in (r[14] or '').lower() else 0))
+    r.append(0 if r[2] in ('Competitor','Not a buyer') else TP.get(r[2],5)+rvp(r[15] or 0)+brp(b)+(10 if r[4] else 0)+(10 if 'delivery' in (r[14] or '').lower() else 0))
 ROWS.sort(key=lambda r:(-r[17],r[3] in (None,''),-(r[15] or 0)))
 for r in ROWS: ws.append(r[:17])
 N=650
 for r in range(2,N+2):
     ws[f"M{r}"]=f'=IF(OR(K{r}="",L{r}>=2,I{r}<>"Contacted"),"",K{r}+IF(L{r}=0,3,4))'
     ws[f"N{r}"]=f'=IF(M{r}="","",IF(M{r}<=TODAY(),"SEND FOLLOW-UP",""))'
-    ws[f"S{r}"]=f'=IF(A{r}="","",IF(C{r}="Competitor",0,IFERROR(VLOOKUP(C{r},Scoring!$A$5:$B$12,2,FALSE),5)+VLOOKUP(N(P{r}),Scoring!$A$16:$B$20,2,TRUE)+VLOOKUP(MAX(1,N(Q{r})),Scoring!$A$24:$B$26,2,TRUE)+IF(E{r}<>"",Scoring!$B$29,0)+IF(ISNUMBER(SEARCH("delivery",O{r})),Scoring!$B$30,0)))'
+    ws[f"S{r}"]=f'=IF(A{r}="","",IF(OR(C{r}="Competitor",C{r}="Not a buyer"),0,IFERROR(VLOOKUP(C{r},Scoring!$A$5:$B$12,2,FALSE),5)+VLOOKUP(N(P{r}),Scoring!$A$16:$B$20,2,TRUE)+VLOOKUP(MAX(1,N(Q{r})),Scoring!$A$24:$B$26,2,TRUE)+IF(E{r}<>"",Scoring!$B$29,0)+IF(ISNUMBER(SEARCH("delivery",O{r})),Scoring!$B$30,0)))'
     ws[f"T{r}"]=f'=IF(S{r}="","",IF(S{r}>=Scoring!$B$33,"A",IF(S{r}>=Scoring!$B$34,"B","C")))'
     for col in "JKM": ws[f"{col}{r}"].number_format="DD-MMM-YY"
     for c in ws[r]: c.font=Font(name=F)
@@ -92,7 +92,7 @@ for r in range(2,N+2):
 dv=DataValidation(type="list",formula1='"New,Contacted,Replied,Interested,Sample Sent,Customer,Not Interested"',allow_blank=True)
 ws.add_data_validation(dv); dv.add(f"I2:I{N+1}")
 dv2=DataValidation(type="list",formula1='"Dubai,Sharjah,Ajman,Other"',allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"B2:B{N+1}")
-dv3=DataValidation(type="list",formula1='"Wholesaler,Importer,Retail Shop,Hotel,Events,Supermarket,Competitor,Other"',allow_blank=True); ws.add_data_validation(dv3); dv3.add(f"C2:C{N+1}")
+dv3=DataValidation(type="list",formula1='"Wholesaler,Possible Wholesaler,Importer,Retail Shop,Events,Hotel,Competitor,Not a buyer,Other"',allow_blank=True); ws.add_data_validation(dv3); dv3.add(f"C2:C{N+1}")
 dv4=DataValidation(type="list",formula1='"Google Maps,Instagram,Website,Web directory,Kompass,2GIS,Referral,Other"',allow_blank=True); ws.add_data_validation(dv4); dv4.add(f"H2:H{N+1}")
 ws.conditional_formatting.add(f"N2:N{N+1}",FormulaRule(formula=[f'N2="SEND FOLLOW-UP"'],fill=PatternFill("solid",fgColor="F8CBAD"),font=Font(name=F,bold=True,color="9C0006")))
 ws.freeze_panes="B2"; ws.auto_filter.ref=f"A1:T{N+1}"
@@ -151,6 +151,7 @@ lines=["HOW TO USE THIS TRACKER","",
 "5. Rhythm: follow-up #1 three days after first message, follow-up #2 four days later (day 7). After 2 follow-ups with no reply, stop.",
 "6. When someone replies, change Status (Replied → Interested → Sample Sent → Customer). Follow-up reminders stop automatically.",
 "8. Buyer Score / Tier (columns S-T): contact Tier A first. See the Scoring tab for how it works.",
+"9. Type: Wholesaler = evidence it sells to the trade. Possible Wholesaler = mixed signals, ask on first contact. Reason is in [brackets] in Notes.",
 "7. TOP LEAD in Notes = contact first. Type = Competitor = never contact. Empty WhatsApp Number = find mobile first (call landline or check website).",
 "",
 "To use in Google Sheets: drive.google.com → New → File upload → open with Google Sheets."]

@@ -1,4 +1,30 @@
 import json,re,collections
+CONS=r'gift|chocolate|cake|candy|dessert|balloon|bridal|perfume|souvenir|greeting|wedding store|christmas|toy|baby|party store|cupcake|pie shop|boutique'
+WCAT={'Wholesale florist','Wholesaler','Importer','Wholesale market','Import export company'}
+IND=r'Ind\.|Industrial|Warehouse|warehouse|Shed|Ras Al Khor|Jebel Ali|Freezone|SAIF Zone|Al Ttay|Flower Center|Al Awir|Capitol Complex'
+CHINA=r'Dragon Mart|International City|England Cluster|China Cluster|France Cluster|Greece Cluster|Warsan First'
+OVR={'Vasees Flower Factory':('Wholesaler','same company as Vasees Flower Wholesale'),
+'Si Bonne LLC':('Not a buyer','gifts/nuts/baskets supplier'),'Yatai Flowers FZCO':('Not a buyer','artificial flowers/decor'),
+'Flower Power Dubai':('Retail Shop','online/delivery florist (consumer)'),'Buy Any Flowers Dubai':('Retail Shop','online/delivery florist (consumer)'),
+'Jory Flowers':('Retail Shop','neighbourhood flower shop (Mirdif)'),'Floral Story TR':('Wholesaler','directory + Google list it as wholesaler')}
+def classify(x):
+    for k,v in OVR.items():
+        if (x.get('title') or '').startswith(k): return v
+    name=x.get('title') or ''; cats=x.get('categories') or [x.get('categoryName') or '']; addr=x.get('address') or ''
+    if re.search(r'black tulip|afribridge|floranow',name,re.I): return 'Competitor','sells farm-direct to florists'
+    if re.search(r'dubai flower cent',name,re.I): return 'Not a buyer','airport cargo/logistics hub'
+    if re.search(r'wholesale|import|b2b|distribut|supply',name,re.I): return 'Wholesaler','name says wholesale/import'
+    if ({'Artificial plant supplier','Silk plant shop','Flooring store'} & set(cats)) and not ({'Florist','Wholesale florist'} & set(cats)): return 'Not a buyer','artificial flowers/decor'
+    wc=bool(WCAT & set(cats)); ind=bool(re.search(IND,addr)) and not re.search(r'Muwaileh',addr); ch=bool(re.search(CHINA,addr))
+    online=bool(re.search(r'\.com|\.ae\b|online|same.day|roses dubai|800',name,re.I)) or ('Flower delivery' in cats and not wc)
+    cons=bool(re.search(CONS,' '.join(cats),re.I)) or bool(re.search(r'flower shop|gifts?\b|boutique|studio|delivery|florist in|luxury',name,re.I))
+    mall=bool(re.search(r'\bmall\b|centre|center|hotel|residence|tower|metro|souk|walk|hypermarket|cooperative',addr,re.I)) and not ind
+    if wc and ind and not cons and not mall: return 'Wholesaler','wholesale category + industrial area'
+    if online and not wc: return 'Retail Shop','online/delivery florist (consumer)'
+    if wc and not mall: return 'Possible Wholesaler','wholesale category but also retail signs - verify'
+    if (ind or ch) and not cons and not mall and not online: return 'Possible Wholesaler','warehouse/trade area, no retail signs - verify'
+    return 'Retail Shop','consumer shop signals' if (cons or mall) else 'no wholesale evidence'
+
 d=json.load(open('places.json'))
 keep_cat={'Florist','Flower delivery','Flower market','Flower designer','Wholesale florist','Event planner','Wedding planner','Party store','Gift shop','Plant nursery','Wholesale plant nursery'}
 seen=set();out=[]
@@ -18,11 +44,10 @@ for x in d:
     ph=x.get('phoneUnformatted') or ''
     mob=ph.replace(' ','') if digits(ph).startswith('9715') else ''
     land=ph.replace(' ','') if ph and not mob else ''
-    whole=bool(re.search(r'wholesale|import|whole sale',name,re.I)) or cat in('Wholesale florist','Flower market')
-    comp=bool(re.search(r'black tulip|afribridge',name,re.I))
-    typ='Competitor' if comp else 'Wholesaler' if whole else 'Events' if 'planner' in cat.lower() else 'Retail Shop'
+    cl=classify(x)
+    typ=cl[0]; why=cl[1]
     rc=x.get('reviewsCount') or 0
-    notes=f"{cat}; {rc} reviews; {addr}"
+    notes=f"[{why}] {rc} reviews; {addr}"
     if land: notes=f"Landline {land} - get mobile. "+notes
     if x.get('permanentlyClosed') or x.get('temporarilyClosed'): continue
     out.append(dict(name=name,area=area,type=typ,mob=mob,web=x.get('website') or '',maps=x.get('url') or '',rating=x.get('totalScore'),rc=rc,notes=notes,key=digits(ph)[-9:] if ph else name.lower()))
@@ -32,7 +57,7 @@ for o in out:
     k=o['key']
     if k not in byk or o['rc']>byk[k]['rc']: byk[k]=o
 out=list(byk.values())
-order={'Wholesaler':0,'Events':1,'Retail Shop':2,'Competitor':3}
+order={'Wholesaler':0,'Possible Wholesaler':1,'Events':2,'Retail Shop':3,'Not a buyer':4,'Competitor':5}
 out.sort(key=lambda o:(order[o['type']],o['mob']=='',-o['rc']))
 json.dump(out,open('clean.json','w'))
 print(len(out),collections.Counter(o['type'] for o in out),collections.Counter(o['area'] for o in out),sum(1 for o in out if o['mob']))

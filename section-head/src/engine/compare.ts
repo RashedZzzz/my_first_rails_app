@@ -39,6 +39,9 @@ export function verdict(S: Summary, names: string[], v: number, keys: Key[] = ['
   if (rs.every(r => r.d.better + r.d.worse === 0)) return { text: `${names[v]} made no measurable difference in these runs.`, strength: 'none' }
   const say = (r: (typeof rs)[0], w: 'better' | 'worse') => `${LABEL[r.k].n.toLowerCase()} was ${w} in ${r.d[w]} of ${r.d.n}`
   if (good.length && bad.length) return { text: `Mixed result for ${names[v]}: ${say(good[0], 'better')} runs, but ${say(bad[0], 'worse')}. This is a trade-off, not a win.`, strength: 'mixed' }
+  // A change that is common but tiny is not a result worth acting on.
+  const tiny = (r: (typeof rs)[0]) => { const b = Math.abs(S.stats[0][r.k].med ?? 0); return b > 0 && Math.abs(r.d.med ?? 0) < .02 * b }
+  if (good.length && good.every(tiny)) return { text: `${names[v]} made little real difference. ${say(good[0], 'better').replace(/^./, c => c.toUpperCase())} runs, but the typical change was only ${val(good[0].k, Math.abs(good[0].d.med ?? 0))} on ${val(good[0].k, S.stats[0][good[0].k].med)}.`, strength: 'weak' }
   if (good.length) return { text: `In these fictional runs, with ${names[v]} ${good.map(r => say(r, 'better')).join('; ')}.${S.n < 30 ? ' Too few runs to rely on.' : ''}`, strength: S.n < 30 ? 'weak' : 'clear' }
   if (bad.length) return { text: `${names[v]} looked worse: ${bad.map(r => say(r, 'worse')).join('; ')}.`, strength: S.n < 30 ? 'weak' : 'clear' }
   return { text: `No clear winner. ${names[v]} helped in some runs and hurt in others.`, strength: 'none' }

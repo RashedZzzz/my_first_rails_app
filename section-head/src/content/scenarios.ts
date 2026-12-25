@@ -124,6 +124,6 @@ export interface Judgement { met: Tag[]; missed: Tag[]; evidence: boolean; judge
 /** Judges the decision on what was known when it was made, apart from how it turned out. */
 export function judge(s: Scenario, o: Opt, asked: string[], outcome: Judgement['outcome']): Judgement {
   const met = s.rubric.filter(t => o.tags.includes(t)), missed = s.rubric.filter(t => !o.tags.includes(t)), evidence = s.facts.some(f => f.key && asked.includes(f.id)), sound = evidence && met.length >= Math.ceil(s.rubric.length / 2)
-  const text = sound ? outcome === 'poor' ? 'Sound decision, unlucky result. Keep the habit.' : 'Sound decision for the right reasons.' : outcome === 'good' ? 'It worked out, but partly by luck. The decision had gaps.' : 'The result followed from gaps in the decision.'
+  const text = outcome === 'open' ? sound ? 'Good approach. You checked first and chose something you can review.' : 'You chose before checking the evidence. The result may still be useful.' : sound ? outcome === 'poor' ? 'Sound decision, unlucky result. Keep the habit.' : 'Sound decision for the right reasons.' : outcome === 'good' ? 'It worked out, but partly by luck. The decision had gaps.' : 'The result followed from gaps in the decision.'
   return { met, missed, evidence, judgement: sound ? 'sound' : 'risky', outcome, text }
 }

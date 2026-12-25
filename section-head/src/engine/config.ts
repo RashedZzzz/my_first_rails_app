@@ -1,9 +1,9 @@
 import type { Config, Meeting, Pid, Policy, Structure } from './types'
 export const PORTFOLIOS: Record<Pid, { name: string; full: string; color: string; desc: string }> = {
-  wave: { name: 'Wave', full: 'Wave · Agentic service delivery', color: '#1b7f8c', desc: 'AI agents for customer and field service' },
-  bridge: { name: 'Bridge', full: 'Bridge · Neptune to Power Apps', color: '#6a5a9e', desc: 'Legacy SAP Neptune migration' },
-  horizon: { name: 'Horizon', full: 'Horizon · Transformation with GIS and SAP', color: '#2f6fae', desc: 'Transformation programme use cases' },
-  workshop: { name: 'Workshop', full: 'Workshop · Automation and support', color: '#7a6a2f', desc: 'Departmental automation and production support' },
+  wave: { name: 'Wave', full: 'Wave · Agentic service delivery', color: '#008f80', desc: 'AI agents for customer and field service' },
+  bridge: { name: 'Bridge', full: 'Bridge · Neptune to Power Apps', color: '#b4622d', desc: 'Legacy SAP Neptune migration' },
+  horizon: { name: 'Horizon', full: 'Horizon · Transformation with GIS and SAP', color: '#5b5bb0', desc: 'Transformation programme use cases' },
+  workshop: { name: 'Workshop', full: 'Workshop · Automation and support', color: '#a08312', desc: 'Departmental automation and production support' },
 }
 export const PIDS: Pid[] = ['wave', 'bridge', 'horizon', 'workshop']
 export const STATUS_MEETING: Meeting = { id: 'status', name: 'Weekly status meeting', minutes: 30, prep: 10, freq: 'weekly', dow: 0, who: 'leads', decision: false }

@@ -24,7 +24,7 @@ export function diagnose(cfg: Config, seed: number, days: number, n: number, tic
 }
 export function rank(S: Summary) {
   const list = CONSTRAINTS.map((c, i) => { const d = S.diffs[i + 1].fairLead, v = S.diffs[i + 1].verified, a = S.diffs[i + 1].attain; return { name: c.name, note: c.note, stat: { better: d.better, worse: d.worse, n: d.n, med: d.med }, text: `Average time open fell in ${d.better} of ${d.n} runs (median ${d.med === null ? 'n/a' : (d.med > 0 ? '+' : '') + d.med.toFixed(2)} days). Verified deliveries rose in ${v.better}, fell in ${v.worse}. Dates met rose in ${a.better}, fell in ${a.worse}.`, next: '', _s: (d.better - d.worse) / Math.max(1, d.n) } }).sort((a, b) => b._s - a._s || (a.stat.med ?? 0) - (b.stat.med ?? 0))
-  const top = list[0], strong = top._s > .5 && (top.stat.med ?? 0) < -.25; return { list: list as Finding[], S, verdict: strong ? `Easing “${top.name.toLowerCase()}” helped most often under these settings. Check it with real numbers before acting.` : `No clear winner. The best option, “${top.name.toLowerCase()}”, changed little or helped only some of the time. Measure first.` }
+  const top = list[0], strong = top._s > .5 && (top.stat.med ?? 0) < -.25; return { list: list as Finding[], S, verdict: strong ? `“${top.name}” helped most often: ${top.stat.better} of ${top.stat.n} runs. Check it with real numbers before acting.` : `No clear winner. The best option, “${top.name}”, changed little or helped only some of the time. Measure first.` }
 }
 export interface Area { area: string; level: 1 | 2 | 3 | 4 | 5 | null; criteria: string; seen: string; open: string; next: string }
 /** Observations about the starting model and this run, never about the real section. */

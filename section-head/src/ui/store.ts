@@ -108,7 +108,7 @@ class Game {
   // ---- repeated runs
   runMany(spec: RunSpec, title: string, keys?: any, after?: (rows: Row[][]) => void) {
     this.cancel(); const w = (this.worker = new Worker_()); this.expBusy = { done: 0, n: spec.n }; this.bump()
-    w.onmessage = e => { const d = e.data; if (d.type === 'progress') { this.expBusy = { done: d.done, n: d.n }; this.bump() } else if (d.type === 'error') { this.expBusy = null; w.terminate(); this.say('This comparison could not run: ' + d.message) } else { this.expBusy = null; this.worker = null; w.terminate(); if (d.rows.length) { if (after) after(d.rows); else this.exp = { names: spec.variants.map(v => v.name), S: summarise(d.rows), n: d.rows.length, seed: spec.seed, days: spec.days, ms: d.ms, cancelled: d.cancelled, title, keys } } this.bump() } }
+    w.onmessage = e => { const d = e.data; if (d.type === 'progress') { this.expBusy = { done: d.done, n: d.n }; this.bump() } else if (d.type === 'error') { this.expBusy = null; w.terminate(); this.say('This comparison could not run: ' + d.message) } else { this.expBusy = null; this.worker = null; w.terminate(); if (d.rows.length) { if (after) after(d.rows); else this.exp = { names: spec.variants.map(v => v.name), S: summarise(d.rows), rows: d.rows, n: d.rows.length, seed: spec.seed, days: spec.days, ms: d.ms, cancelled: d.cancelled, title, keys } } this.bump() } }
     w.postMessage({ cmd: 'run', spec })
   }
   cancel() { if (this.worker) this.worker.postMessage({ cmd: 'cancel' }) }

@@ -1,5 +1,5 @@
 import { DAY, fmt, fmtDate, fmtShort, START } from '../engine/calendar'
-import { LABEL, val, verdict, type Key, type Summary } from '../engine/compare'
+import { LABEL, val, verdict, type Key, type Row, type Summary } from '../engine/compare'
 import { PORTFOLIOS, PIDS, STRUCTURES } from '../engine/config'
 import type { Sim } from '../engine/engine'
 import { metrics } from '../engine/metrics'
@@ -9,7 +9,7 @@ import { flags, visibleBlockers, visibleLog, maskedStatus, currentTasks } from '
 import { ASSUMPTIONS } from '../content/assumptions'
 import { maturity, roadmap, summaryLine, warnings, LEVELS } from '../coach/coach'
 export type Block = { h: string } | { p: string } | { list: string[] } | { head: string[]; rows: (string | number)[][] }
-export interface Exp { names: string[]; S: Summary; n: number; seed: number; days: number; ms?: number; cancelled?: boolean; keys?: Key[]; title?: string }
+export interface Exp { names: string[]; S: Summary; rows?: Row[][]; n: number; seed: number; days: number; ms?: number; cancelled?: boolean; keys?: Key[]; title?: string }
 export interface Debrief { title: string; choice: string; verdict: string; known: string[]; revealed: string[]; met: string[]; missed: string[]; actions: string[]; question: string; lesson: string; rows: string[][] }
 export interface Ctx { sim: Sim; reveal: boolean; name: string; exp?: Exp; debrief?: Debrief; tested?: string }
 export interface Doc { id: string; title: string; blocks: Block[] }

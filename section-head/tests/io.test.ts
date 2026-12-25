@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { Sim } from '../src/engine/engine'
 import { baseConfig, thursdayConfig } from '../src/engine/config'
 import { DAY, START } from '../src/engine/calendar'
-import { at0, runPair, summarise } from '../src/engine/compare'
+import { at0, chance, runPair, summarise } from '../src/engine/compare'
 import { delSave, exportSaves, getSave, importSaves, listSaves, makeSave, migrate, putSave } from '../src/persistence/db'
 import { buildDoc, DOCS, docText, NOTICE, type Ctx } from '../src/reports/docs'
 import { deckPptx, safe, weeklyXlsx } from '../src/reports/files'
@@ -35,6 +35,16 @@ describe('Files reopen', () => {
   })
   test('text that looks like a formula is made harmless', () => { for (const t of ['=1+1', '+cmd', '-2', '@x']) expect(safe(t)[0]).toBe('’'); expect(safe('ok')).toBe('ok') })
   test('PowerPoint: eight slides with the notice, seed and assumptions', async () => { const z = await JSZip.loadAsync(await deckPptx(cx, 'arraybuffer')), S = Object.keys(z.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)); expect(S.length).toBe(8); const last = await z.file('ppt/slides/slide8.xml')!.async('string'); expect(last).toContain('Seed 5'); const all = (await Promise.all(Object.keys(z.files).filter(f => /slide(Layout|Master)s?\/.*xml$|slides\/slide/.test(f)).map(f => z.file(f)?.async('string') ?? ''))).join(''); expect(all).toContain('Fictional simulation'); expect(all).not.toMatch(/undefined|NaN/) })
+})
+test('report, workbook and slides show the same counts as the run', async () => {
+  const all = sim.s.order.map(i => sim.s.cases[i]).filter(c => c.type !== 'support'), v = all.filter(c => c.verifiedAt).length, open = all.filter(c => !c.verifiedAt && !['cancelled', 'rejected'].includes(c.status)).length
+  const t = docText(buildDoc('weekly', cx)); expect(t).toContain(`${v} verified, ${open} open`)
+  const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await weeklyXlsx(cx) as any); expect(((wb.getWorksheet('Overview')!.getCell('B5').value as any).result ?? 0)).toBe(v)
+  const z = await JSZip.loadAsync(await deckPptx(cx, 'arraybuffer')), x = await z.file('ppt/slides/slide1.xml')!.async('string'); expect(x).toContain(`${v} verified, ${open} open`)
+})
+test('chance of a target counts runs, respects direction and reports gaps', () => {
+  const R = (a: number | null, u: number | null) => [{ attain: a, urgentH: u } as any]
+  expect(chance([R(.5, 4), R(.6, 8), R(null, null)], 'attain', .6)).toEqual([{ hit: 1, n: 2, missing: 1 }]); expect(chance([R(.5, 4), R(.6, 8), R(.7, null)], 'urgentH', 4)).toEqual([{ hit: 1, n: 2, missing: 1 }])
 })
 describe('Debrief and AI decision', () => {
   test('Thursday: status misses, checking the dependency meets', () => { const s = SCENARIOS[0], P = paths(thursdayConfig(), 1, [], START, s, 'THU'), by = (i: string) => P.find(p => p.id === i)!; expect(by('status').met).toBe(false); expect(by('verify').met).toBe(true); expect(by('dev').met).toBe(false); const v = s.options.find(o => o.id === 'verify')!, d = debriefOf(by('verify').sim, s, [v], ['history'], [], START, P); expect(d.judge.judgement).toBe('sound'); expect(d.actions.length).toBe(3); const w = debriefOf(by('status').sim, s, [s.options[0]], [], [], START, P); expect(w.judge.judgement).toBe('risky'); expect(w.actions.join()).not.toContain('latest status') })

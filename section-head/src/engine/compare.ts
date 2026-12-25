@@ -32,17 +32,21 @@ export function summarise(rows: Row[][]): Summary {
     } stats.push(st); diffs.push(df)
   } return { n: rows.length, stats, diffs }
 }
+/** Share of runs that reach a stated target, per option. Runs without a value are reported, never guessed. */
+export function chance(rows: Row[][], k: Key, target: number) { return rows[0].map((_, v) => { const a = rows.map(r => r[v][k]).filter((x): x is number => x !== null), hit = a.filter(x => LABEL[k].good < 0 ? x <= target + 1e-9 : x >= target - 1e-9).length; return { hit, n: a.length, missing: rows.length - a.length } }) }
 export const val = (k: Key, x: number | null) => x === null ? 'not available' : LABEL[k].unit === '%' ? Math.round(x * 100) + '%' : (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en') : (Math.round(x * 10) / 10).toString()) + LABEL[k].unit
+const low = (x: string) => /^[A-Z]{2}/.test(x) ? x : x[0].toLowerCase() + x.slice(1)
 /** Plain-English verdict that refuses to name a winner on weak evidence. */
 export function verdict(S: Summary, names: string[], v: number, keys: Key[] = ['verified', 'attain', 'fairLead']): { text: string; strength: 'none' | 'weak' | 'clear' | 'mixed' } {
   const rs = keys.map(k => ({ k, d: S.diffs[v][k] })), good = rs.filter(r => r.d.n && r.d.better > .6 * r.d.n), bad = rs.filter(r => r.d.n && r.d.worse > .6 * r.d.n)
   if (rs.every(r => r.d.better + r.d.worse === 0)) return { text: `${names[v]} made no measurable difference in these runs.`, strength: 'none' }
-  const say = (r: (typeof rs)[0], w: 'better' | 'worse') => `${LABEL[r.k].n.toLowerCase()} was ${w} in ${r.d[w]} of ${r.d.n}`
+  const say = (r: (typeof rs)[0], w: 'better' | 'worse') => `${low(LABEL[r.k].n)} was ${w} in ${r.d[w]} of ${r.d.n}`
   if (good.length && bad.length) return { text: `Mixed result for ${names[v]}: ${say(good[0], 'better')} runs, but ${say(bad[0], 'worse')}. This is a trade-off, not a win.`, strength: 'mixed' }
   // A change that is common but tiny is not a result worth acting on.
   const tiny = (r: (typeof rs)[0]) => { const b = Math.abs(S.stats[0][r.k].med ?? 0); return b > 0 && Math.abs(r.d.med ?? 0) < .02 * b }
   if (good.length && good.every(tiny)) return { text: `${names[v]} made little real difference. ${say(good[0], 'better').replace(/^./, c => c.toUpperCase())} runs, but the typical change was only ${val(good[0].k, Math.abs(good[0].d.med ?? 0))} on ${val(good[0].k, S.stats[0][good[0].k].med)}.`, strength: 'weak' }
-  if (good.length) return { text: `In these fictional runs, with ${names[v]} ${good.map(r => say(r, 'better')).join('; ')}.${S.n < 30 ? ' Too few runs to rely on.' : ''}`, strength: S.n < 30 ? 'weak' : 'clear' }
+  const small = good.filter(tiny), real = good.filter(r => !tiny(r))
+  if (good.length) return { text: `In these fictional runs, with ${names[v]} ${real.map(r => say(r, 'better')).join('; ')}.${small.length ? ` But ${small.map(r => low(LABEL[r.k].n)).join(' and ')} barely changed.` : ''}${S.n < 30 ? ' Too few runs to rely on.' : ''}`, strength: S.n < 30 ? 'weak' : 'clear' }
   if (bad.length) return { text: `${names[v]} looked worse: ${bad.map(r => say(r, 'worse')).join('; ')}.`, strength: S.n < 30 ? 'weak' : 'clear' }
   return { text: `No clear winner. ${names[v]} helped in some runs and hurt in others.`, strength: 'none' }
 }

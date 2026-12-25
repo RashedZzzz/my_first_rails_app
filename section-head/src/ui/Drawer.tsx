@@ -50,7 +50,7 @@ function CasePanel({ id, task }: { id: string; task?: string }) {
     <History id={A} /></div>
 }
 function History({ id }: { id: string }) { const g = useGame(), L = visibleLog(g.sim, g.reveal).filter(e => e.refs.includes(id)).slice(-12).reverse(); return <details><summary>History</summary>{L.map(e => <button key={e.id} className="row" onClick={() => g.select({ k: 'event', id: e.id })}><span>{e.text}</span><small>{fmtShort(e.t)}</small></button>)}</details> }
-const lvl = (v?: number) => v === undefined ? '' : v >= .8 ? '● Can do it alone' : v >= .5 ? '◑\uFE0E Needs some help' : '○ Learning'
+const lvl = (v?: number) => v === undefined ? '' : v >= .8 ? '● Can do it alone' : v >= .4 ? '▲ Needs some help' : '○ Learning'
 function PersonPanel({ id }: { id: string }) {
   const g = useGame(), sim = g.sim, p = sim.person(id), l = LOOK[look(sim, p)], P = PORTFOLIOS[p.team], K = Object.keys(p.skills) as Skill[], solo = K.filter(k => (p.skills[k] ?? 0) >= .8 && sim.s.people.filter(q => (q.skills[k] ?? 0) >= .8).length < 2), jobs = p.assigned.map(i => sim.s.tasks[i]), first = p.name
   return <div><Back path={[['Section', () => g.select(null)], [P.name, () => g.select({ k: 'team', id: p.team })], [p.name, null]]} /><h2>{p.name}</h2><p className="muted">{p.role === 'dev' ? 'Developer' : p.role === 'sub' ? 'Project sub-lead' : 'Main technical lead'} · {p.contract === 'outsourced' ? 'Outsourced seat' : 'Direct seat'}{p.home !== p.team && `, on loan from ${PORTFOLIOS[p.home].name}`}</p><p><b>{l.icon} {l.n}</b>{p.cur && ` on ${sim.s.cases[sim.s.tasks[p.cur.task].caseId].name}`}</p>

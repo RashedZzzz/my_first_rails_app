@@ -59,7 +59,7 @@ function Why({ h, close }: { h: Health; close: () => void }) {
     <div className="btns">{can && !asked && <button className="pri" onClick={() => g.askTeam(h.pid)}>Ask the lead what is waiting</button>}<button onClick={() => { close(); g.sel = { k: 'team', id: h.pid }; g.drawer = true; g.go('floor') }}>See the team on the floor</button></div></Modal>
 }
 function Welcome() {
-  const g = useGame(), S = [['You run this section', 'Four teams, thirty people. Green means no problem was reported. Select a team to ask why.'], ['One decision a week', 'Read it, pick one of three, run the week. Twelve weeks make a quarter.'], ['Then go further', 'Train gives you two-minute exercises. Control room lets you change the numbers and see what happens.']], [i, set] = useState(0), end = () => { g.set.tour = false; g.keep() }
+  const g = useGame(), S = [['You run this section', 'Four teams, thirty people. Green means no problem was reported. Select a team to ask why.'], ['One decision a week', 'Read it, pick one of three, run the week. Twelve weeks make a quarter.'], ['Then go further', 'Strategy takes one real problem and a full year. Train gives you two-minute exercises. Control room lets you change the numbers.']], [i, set] = useState(0), end = () => { g.set.tour = false; g.keep() }
   return <div className={'tour hp' + i} role="dialog" aria-label="Short tour"><small>{i + 1} of {S.length}</small><b>{S[i][0]}</b><p>{S[i][1]}</p><div className="btns"><button className="pri" onClick={() => i < S.length - 1 ? set(i + 1) : end()}>{i < S.length - 1 ? 'Next' : 'Start'}</button><button className="link" onClick={end}>Skip the tour</button></div></div>
 }
 const pct = (a: number, b: number) => Math.round((a / Math.max(1, b)) * 100)

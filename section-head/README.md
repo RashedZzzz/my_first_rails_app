@@ -17,11 +17,12 @@ Your game is saved in the browser on this computer. Use the same browser each ti
 
 If the page stays blank, use Chrome or Edge. If you have Node.js, `npm start` opens the same game at `http://127.0.0.1:4318`, with nothing to install first. Saves from the two ways of opening are separate. Move them with a backup.
 
-## Four places
+## Five places
 
 | Tab | What it is for |
 |---|---|
 | **Home** | Run your section one week at a time. One decision a week. Twelve weeks make a quarter |
+| **Strategy** | Five problems you know, three possible reasons for each. Find the reason, choose up to three moves, live with them for a year, then see what fits and why |
 | **Train** | 32 short exercises. Choose, predict what will happen, say how sure you are, then see |
 | **Control room** | Move a dial and see 12 weeks played 24 times. Find out what matters most |
 | **Reports** | Weekly status, Excel, slides and 22 more documents, made from your run |
@@ -31,11 +32,27 @@ Everything else is under **More**: the operations floor, the workflow, 17 sectio
 ## Your first ten minutes
 
 1. **Home.** Skip the tour. Pick one of the three choices, then **Run the week**. Play two or three weeks. Select a team to ask why it is on or off track. Green means no problem was *reported*.
-2. **Train.** Start **The Thursday promise**. Choose **Check the next dependency**, predict the finish date, then see it played 20 times against every other choice.
-3. **Control room.** Select **What matters most?** Then set **Safety margin on dates** to +30% and watch dates met.
-4. Select **Play this world** to run your section that way, or finish your quarter on Home. The review replays your rules over 24 other quarters, so you can tell skill from luck.
+2. **Strategy.** Start **We keep missing our dates**. Ask two questions, name the reason, pick your moves, predict, and run four quarters. Then open **Same move, different reason**.
+3. **Train.** Start **The Thursday promise**. Choose **Check the next dependency**, predict the finish date, then see it played 20 times against every other choice.
+4. **Control room.** Select **What matters most?** Then set **Safety margin on dates** to +30% and watch dates met.
+5. Select **Play this world** to run your section that way, or finish your quarter on Home. The review replays your rules over 24 other quarters, so you can tell skill from luck.
 
 Keyboard only: `Tab` and `Enter` open anything, `C` changes something, `Esc` closes. On the floor, `Space` plays or pauses and `N` goes to the next event. **Settings → Quiet view** replaces the pictures with lists.
+
+## What Strategy teaches
+
+The same problem can have different reasons, and a move that works for one can do nothing for another. "Unfinished work" after half a year, middle of 16 fictional runs:
+
+| Move | Every request gets a yes | The way out is too narrow | Leads are buried in reports |
+|---|---|---|---|
+| Change nothing | 129 | 88 | 111 |
+| Say no to the lowest-value third | **81** | **52** | **71** |
+| Stop half the reports | 126 | 88 | **72** |
+| Release small changes together | 129 | **60** | 109 |
+| One name on every open reply | 128 | 88 | 127, worse |
+| Give everyone an AI assistant | 126 | 89 | 120, worse |
+
+Bold means clearly better. In a hurry? **Just show me the answers** opens this for any problem, with how to do each move, the trap, and what to do on Monday. **Use this on a real decision** gives you five questions on one page. It stays in your browser. Use general words, no company data.
 
 ## What the control room shows on day one
 

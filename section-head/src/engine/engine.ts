@@ -165,7 +165,7 @@ export class Sim {
       if (!this.fixtureStaff(p)) {
         const ms = this.meetingsOn(d, p)
         add('meeting', ms.reduce((a, m) => a + m.minutes, 0) + st.coord)
-        add('admin', this.cfg.adminMin + (p.role === 'lead' ? this.cfg.leadMin * 1.6 : p.role === 'sub' ? this.cfg.leadMin : 0) + (P.style === 'close' ? (p.role === 'dev' ? 10 : 20) : P.style === 'delegate' && p.role === 'sub' ? 10 : 0) + (P.tool !== 'none' ? 5 * P.toolAdoption : 0) + (P.owners && p.role !== 'dev' ? 10 : 0) + (P.recognition && p.role === 'sub' && dow === 3 ? 10 : 0) + (s.trust.senior.v < 40 && p.role !== 'dev' ? 15 : 0))
+        add('admin', (this.cfg.adminMin + (p.role === 'lead' ? this.cfg.leadMin * 1.6 : p.role === 'sub' ? this.cfg.leadMin : 0)) * (1 - (P.lean ?? 0)) + (P.style === 'close' ? (p.role === 'dev' ? 10 : 20) : P.style === 'delegate' && p.role === 'sub' ? 10 : 0) + (P.tool !== 'none' ? 5 * P.toolAdoption : 0) + (P.owners && p.role !== 'dev' ? 10 : 0) + (P.recognition && p.role === 'sub' && dow === 3 ? 10 : 0) + (s.trust.senior.v < 40 && p.role !== 'dev' ? 15 : 0))
         let prep = ms.reduce((a, m) => a + m.prep, 0) + (P.written && (dow === 1 || dow === 3) && p.role !== 'lead' ? 10 : 0) + (P.precheck && dow === 0 && p.role === 'sub' ? 15 : 0) + (P.testAuto && dow === 0 && p.role === 'dev' ? 5 : 0) + (P.backlog === 'explicit' && p.role === 'sub' ? 10 : 0)
         if (p.role === 'lead') { prep += s.triage; s.triage = 0 }
         const debt = Math.min(p.debt, 180); p.debt -= debt; add('prep', prep + debt)
@@ -211,6 +211,7 @@ export class Sim {
     const c = this.cfg, u = (x: string) => this.u(x, k), p = PIDS[Math.floor(u('port') * 4)], m = u('mix'), type: CaseType = m < c.mix[0] ? 'small' : m < c.mix[0] + c.mix[1] ? 'intermediate' : 'substantial'
     const h = type === 'small' ? 2 + u('size') * 14 : type === 'intermediate' ? 24 + u('size') * 96 : triangular(u('size'), 30, 50, 85) * 10
     const sk: Record<Pid, Skill[]> = { wave: ['ai', 'ai', 'web'], bridge: ['power', 'power', 'sap'], horizon: ['sap', 'gis', 'web'], workshop: ['web', 'web', 'web'] }, inf = u('chan') < .5, ch = ['email', 'chat', 'call', 'meeting', 'direct to lead', 'verbal'][Math.floor(u('chan2') * 6)]
+    if ((this.s.policy.decline ?? 0) > u('val') && !(u('urg') < (type === 'small' ? .3 : .08))) { this.s.triage += 45; this.s.counters.declined = (this.s.counters.declined ?? 0) + 1; this.trust('sponsor', -.5, 'A request was turned away with a reason'); this.ev('decline', `Request turned away at intake: ${NAMES[p][Math.floor(u('name') * 6)]} ${k.slice(1)} (${type}). The sponsor was told why.`, [], { actor: 'Main technical lead', hours: .75, param: 'Lowest-value requests get a clear no' }); return }
     const lag = this.s.policy.minDetails ? Math.floor(u('lag') * 2) : Math.floor(u('lag') * 6), t = this.s.t, x = blankCase({ id: k, name: NAMES[p][Math.floor(u('name') * 6)] + (type === 'small' ? ' change' : '') + ' ' + k.slice(1), portfolio: p, type, skill: sk[p][Math.floor(u('skill') * 3)], effortH: Math.round(h * 10) / 10, created: t, channel: inf ? ch : 'D2D', sponsor: SPONSORS[Math.floor(u('spon') * 8)], influence: u('infl'), value: u('val'), urgent: u('urg') < (type === 'small' ? .3 : .08) })
     if (type === 'small') { const par = this.s.order.map(i => this.s.cases[i]).find(o => o.portfolio === p && (o.type === 'substantial' || o.type === 'intermediate')); x.parent = par?.id }
     x.registeredAt = inf ? addWorkdays(c.cal, t, lag) : t; x.unregMin = inf ? lag * 30 : 0; this.s.triage += (inf ? lag * 6 : 0) + (this.s.policy.minDetails ? 20 : 30); this.addCase(x); this.mkTasks(x, pathFor(type), 1); this.s.counters.arrivals++; if (x.urgent) this.s.counters.urgent++
@@ -254,6 +255,7 @@ export class Sim {
       if (t.step === 'req' && P.readiness) t.remain += 120
       if (t.step === 'unit' && P.testAuto && s.testStart && s.t > s.testStart) t.remain *= this.eff(.4)
       if (t.step === 'deploy' && P.checklist) t.remain += 60
+      if (t.step === 'deploy' && P.bundle && (c.type === 'small' || c.type === 'patch')) t.remain += 30
       if (t.step === 'handover' && P.docs) t.remain += 120
       t.status = 'ready'; t.readyAt = at; c.startedAt ??= at; this.ready.add(t.id); this.reqAlloc()
     } else if (t.kind === 'timer') { t.status = 'wait'; t.readyAt = at; t.startAt = at; this.at(addWork(this.cfg.cal, at, t.effort), PRIO.gate, 'timer', t.id) }
@@ -393,7 +395,7 @@ export class Sim {
     if (t.step === 'uat') { s.counters.uatFail++; const v = t.version, R = ['unit', 'uatdep', 'uat'].map(x => s.tasks[`${c.id}:${x}:v${v}`]); this.correct(c, t, R, .05, 'UAT defect'); return }
     t.status = 'returned'; t.attempt++; const rid = `${id}:reply${t.attempt}`, m = isrp ? 240 + 240 * this.u('rw', id, t.attempt) : 60 + 120 * this.u('rw', id, t.attempt), rt: Task = { id: rid, caseId: c.id, step: 'reply', name: `Answer ${GATE_NAMES[g]} comment`, kind: 'work', cat: 'rework', skill: c.skill, role: 'dev', effort: m, remain: m, status: 'hidden', deps: [], attempt: 1, version: t.version, recs: [], next: id, boost: .6, spent: 0, workedAt: 0, ev: t.ev }
     s.tasks[rid] = rt; c.tasks.push(rid); const b: Blocker = { id: 'B-' + rid, taskId: rid, caseId: c.id, occurred: s.t, category: r.category, hidden: true }; s.blockers.push(b)
-    let lag = Math.floor(this.u('lag', rid) * 5); if (P.owners) lag = Math.min(lag, 2); if (P.style === 'close') lag = Math.min(lag, 1); this.at(lag ? addWorkdays(this.cfg.cal, s.t, lag) : s.t + 60, PRIO.discover, 'discover', b.id, 'Owner checked the review portal')
+    let lag = Math.floor(this.u('lag', rid) * 5) + (P.lean ? 1 : 0); if (P.owners) lag = Math.min(lag, 2); if (P.style === 'close') lag = Math.min(lag, 1); this.at(lag ? addWorkdays(this.cfg.cal, s.t, lag) : s.t + 60, PRIO.discover, 'discover', b.id, 'Owner checked the review portal')
   }
   private thuResubmit(t: Task) {
     const s = this.s, cal = this.cfg.cal, d = dayOf(s.t), ok = s.t % DAY <= 720; let dd = nextWorkday(cal, d); if (!ok) dd = nextWorkday(cal, dd); t.status = 'wait'; t.attempt++; t.recs.push({ attempt: t.attempt, version: 1, submittedAt: s.t, arrivedAt: s.t })
@@ -402,8 +404,13 @@ export class Sim {
   on_thuDecision() { const t = this.s.tasks['THU:isrp'], r = t.recs.at(-1)!; r.reviewStart = this.s.t; r.decidedAt = this.s.t; r.decision = 'approved'; t.ev = this.ev('gate', 'ISRP granted the design clearance and the development clearance for the demo.', ['THU', t.id], { actor: 'ISRP reviewer', causes: [t.ev ?? 0], next: 'approved' }); this.complete(t) }
   private book(t: Task) {
     const s = this.s, c = s.cases[t.caseId]; for (const g of ['cab', 'tcoe', 'design']) if (s.tasks[`${c.id}:${g}:v${t.version}`]?.status !== 'done') throw new Error('Slot needs CAB, TCOE and Design for this version')
-    let d = dayOf(s.t); for (; ; d++) { const w = d * DAY + 840; if ((dowOf(d) === 1 || dowOf(d) === 3) && isWork(this.cfg.cal, d) && w > s.t + 60 && (s.slots[w]?.length ?? 0) < 2) { (s.slots[w] ??= []).push(c.id); t.slotAt = w; break } }
+    let d = dayOf(s.t); for (; ; d++) { const w = d * DAY + 840; if ((dowOf(d) === 1 || dowOf(d) === 3) && isWork(this.cfg.cal, d) && w > s.t + 60 && this.room(w, c)) { (s.slots[w] ??= []).push(c.id); t.slotAt = w; break } }
     t.status = 'wait'; t.readyAt ??= s.t; t.ev = this.ev('slot', `Deployment slot confirmed for ${c.name}: ${fmtShort(t.slotAt!)}.`, [c.id, t.id], { actor: `Change coordinator ${s.slots[t.slotAt!].length}`, causes: [t.ev ?? 0] }); this.at(t.slotAt!, PRIO.gate, 'slotOpen', t.id)
+  }
+  /** Each window has a fixed number of slots. With bundling, up to three small changes share one. */
+  private room(w: number, c: Case) {
+    const L = this.s.slots[w] ?? [], cap = this.cfg.slots ?? 2, sm = (x: Case) => x.type === 'small' || x.type === 'patch'; if (!this.s.policy.bundle) return L.length < cap
+    const all = [...L.map(i => this.s.cases[i]), c], n = all.filter(sm).length; return all.length - n + Math.ceil(n / 3) <= cap
   }
   on_slotOpen(id: string) {
     const t = this.s.tasks[id], c = this.s.cases[t.caseId], dep = this.s.tasks[`${c.id}:deploy:v${t.version}`]

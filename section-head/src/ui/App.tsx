@@ -11,11 +11,12 @@ import { HORIZONS, MODES, SPEEDS, useGame, type ViewId } from './store'
 import { Modal, Tbl, Tips } from './bits'
 import { Control } from './Control'
 import { Home } from './Home'
+import { Strategy } from './Strategy'
 import { Train } from './Train'
-const DOORS: [ViewId, string][] = [['home', 'Home'], ['train', 'Train'], ['control', 'Control room'], ['reports', 'Reports']]
+const DOORS: [ViewId, string][] = [['home', 'Home'], ['strategy', 'Strategy'], ['train', 'Train'], ['control', 'Control room'], ['reports', 'Reports']]
 const INSIDE: [ViewId, string, string][] = [['floor', 'Operations floor', 'Every person and every piece of work'], ['workflow', 'Workflow', 'The steps and approvals work goes through'], ['lenses', 'Section views', 'Seventeen ways to look at the section']]
 const TOOLS: [ViewId, string, string][] = [['experiments', 'Experiments', 'Compare choices on up to 1,000 runs'], ['scenarios', 'Scenarios', 'All 32, or write your own'], ['library', 'Learning library', 'Practices, evidence and how to judge them'], ['saves', 'Saves', 'Keep, open or back up a run'], ['settings', 'Settings', 'Quiet view, less movement, start again']]
-const EXEC: ViewId[] = ['home', 'train', 'control'], BARE: ViewId[] = [...EXEC, 'reports', 'library', 'settings', 'experiments', 'consulting', 'scenarios'], DEEP: ViewId[] = ['floor', 'workflow', 'lenses']
+const EXEC: ViewId[] = ['home', 'strategy', 'train', 'control'], BARE: ViewId[] = [...EXEC, 'reports', 'library', 'settings', 'experiments', 'consulting', 'scenarios'], DEEP: ViewId[] = ['floor', 'workflow', 'lenses']
 /** Everything that is not needed every day. Nothing was removed. */
 function More() {
   const g = useGame(), box = useRef<HTMLDivElement>(null), shut = () => { g.more = false; g.bump() }
@@ -25,8 +26,8 @@ function More() {
 }
 export function App() {
   const g = useGame(), t = g.sim.s.t, ep = g.ep && (g.key === 'episode' || g.ep.career) ? g.ep : null, deep = DEEP.includes(g.view), side = g.drawer && deep, floor = g.view === 'floor', bar = !BARE.includes(g.view)
-  useEffect(() => { void g.init(); const k = (e: KeyboardEvent) => { if ((e.target as Element).closest?.('input,textarea,select,[contenteditable=true],.modal,.more') || e.ctrlKey || e.metaKey || e.altKey) return; const on = (e.target as Element).closest?.('button,[role=button],summary,a'), run = DEEP.includes(g.view); if (e.key === ' ' && !on && run) { e.preventDefault(); g.play() } if ((e.key === 'n' || e.key === 'N') && run) g.step(); if ((e.key === 'c' || e.key === 'C') && g.view !== 'train') { g.cmd = true; g.bump() } if (e.key === 'Escape' && g.sel) g.select(null) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
-  const V = { home: <Home />, train: <Train />, control: <Control />, floor: g.set.quiet ? <QuietView /> : <Floor />, workflow: <Workflow />, lenses: <Lenses />, experiments: <Experiments />, scenarios: <Scenarios />, library: <Library />, reports: <Reports />, consulting: <Consulting key={g.improve} />, saves: <Saves />, settings: <Settings /> }[g.view]
+  useEffect(() => { void g.init(); const k = (e: KeyboardEvent) => { if ((e.target as Element).closest?.('input,textarea,select,[contenteditable=true],.modal,.more') || e.ctrlKey || e.metaKey || e.altKey) return; const on = (e.target as Element).closest?.('button,[role=button],summary,a'), run = DEEP.includes(g.view); if (e.key === ' ' && !on && run) { e.preventDefault(); g.play() } if ((e.key === 'n' || e.key === 'N') && run) g.step(); if ((e.key === 'c' || e.key === 'C') && g.view !== 'train' && g.view !== 'strategy') { g.cmd = true; g.bump() } if (e.key === 'Escape' && g.sel) g.select(null) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
+  const V = { home: <Home />, strategy: <Strategy />, train: <Train />, control: <Control />, floor: g.set.quiet ? <QuietView /> : <Floor />, workflow: <Workflow />, lenses: <Lenses />, experiments: <Experiments />, scenarios: <Scenarios />, library: <Library />, reports: <Reports />, consulting: <Consulting key={g.improve} />, saves: <Saves />, settings: <Settings /> }[g.view]
   if (!g.ready) return <div className="app"><header className="head" /></div>
   return <div className={'app' + (side ? ' side' : '') + (g.set.still ? ' still' : '')}>
     <header className="head"><span className="logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M4 23h8l4-14 4 14h8" stroke="#f4c56a" strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round" /></svg>Section Head</span><nav aria-label="Main">{DOORS.map(([k, n]) => <button key={k} aria-current={g.view === k ? 'page' : undefined} onClick={() => g.nav(k)}>{n}</button>)}</nav><button className="morebtn" aria-expanded={g.more} aria-current={!DOORS.some(d => d[0] === g.view) ? 'page' : undefined} onClick={() => { g.more = !g.more; g.bump() }}>More<span aria-hidden="true"> ▾</span></button>{g.more && <More />}</header>

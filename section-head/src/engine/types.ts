@@ -1,5 +1,5 @@
 import type { Cal } from './calendar'
-export const ENGINE_VERSION = '1.1.0'
+export const ENGINE_VERSION = '1.2.0'
 export const DATA_VERSION = 1
 export type Pid = 'wave' | 'bridge' | 'horizon' | 'workshop'
 export type Skill = 'ai' | 'power' | 'sap' | 'gis' | 'web' | 'integration' | 'release'
@@ -17,6 +17,12 @@ export interface Policy {
   ai: number; tool: 'none' | 'boards' | 'cicd' | 'knowledge' | 'monitoring'; toolAdoption: number; extraCap: number
   /** Safety margin leads add to a new date. Missing in older saves, which means none. */
   margin?: number
+  /** Share of new non-urgent requests, lowest value first, that get a clear no at intake. Missing means none. */
+  decline?: number
+  /** Up to three small changes share one release slot. Missing means one change per slot. */
+  bundle?: boolean
+  /** Share of reporting and administration time that stops, for everyone. Missing means none. Without named owners, returned work is then noticed a day later. */
+  lean?: number
 }
 export interface Config {
   cal: Cal; subLeads: number; demand: [number, number]; support: [number, number]; mix: [number, number, number]
@@ -24,6 +30,8 @@ export interface Config {
   pullDays: number; switchMin: number; adminMin: number; leadMin: number; pUnit: number; pUat: number; pVerify: number
   benefitScale: number; aiSpeed: number; aiReviewLoad: number; aiDefect: number; behaviour: boolean
   rates: { lead: number; sub: number; dev: number; aiSeatMonth: number; toolSeatMonth: number; delayDay: number }
+  /** Release slots in each Tuesday and Thursday window. Missing means 2. */
+  slots?: number
   policy: Policy; fixture: 'none' | 'thursday'; scenario?: string; setup: Action[]; focal?: string
 }
 export interface Person {

@@ -14,12 +14,13 @@ import { askActions, NOTHING, nextTurn, nums, stuckTurn, WEEK, WEEKS, weekOf, we
 import { drillSpec, question, RUNS, truthOf, type Ask, type Call, type Guess, type Sure } from '../coach/calls'
 import { build, type World } from '../coach/dials'
 import { Lab, pool } from './lab'
+import { Strat } from './strat'
 import Worker_ from '../engine/worker?worker&inline'
 export type Mode = 'current' | 'sandbox' | 'experiments' | 'career' | 'crisis' | 'learning' | 'consulting'
 export const MODES: { id: Mode; name: string; about: string }[] = [
   { id: 'learning', name: 'Learning', about: 'Hints before you decide. Try again freely.' }, { id: 'current', name: 'Current state', about: 'Explore the starting section. It cannot be edited.' }, { id: 'sandbox', name: 'Sandbox', about: 'Change anything. Rewind and branch.' }, { id: 'experiments', name: 'Experiments', about: 'Compare choices on matched runs.' }, { id: 'career', name: 'Career', about: 'One continuous section, over months or years.' }, { id: 'crisis', name: 'Crisis', about: 'One challenge. Decisions are final until the debrief.' }, { id: 'consulting', name: 'Consulting', about: 'Find the cause, then build a plan.' },
 ]
-export type ViewId = 'home' | 'train' | 'control' | 'floor' | 'workflow' | 'lenses' | 'experiments' | 'scenarios' | 'library' | 'reports' | 'consulting' | 'saves' | 'settings'
+export type ViewId = 'home' | 'strategy' | 'train' | 'control' | 'floor' | 'workflow' | 'lenses' | 'experiments' | 'scenarios' | 'library' | 'reports' | 'consulting' | 'saves' | 'settings'
 export type Sel = { k: 'case'; id: string; task?: string } | { k: 'person'; id: string } | { k: 'station'; id: string } | { k: 'team'; id: Pid } | { k: 'intake' } | { k: 'talk'; who?: string; caseId?: string } | { k: 'event'; id: number } | { k: 'move'; person: string; to: Pid } | null
 export interface Episode { s: Scenario; level: Level; asked: string[]; chosen: Opt[]; stage: 'brief' | 'running' | 'debrief'; start: number; hint: number; recovered: boolean; career?: boolean; base: Timed[] }
 export interface Chat { me: string; them: string; tip: string; t: number; caseId?: string }
@@ -41,7 +42,7 @@ class Game {
   runs: Record<Key, Run>; ep: Episode | null = null; exp: Exp | null = null; expBusy: { done: number; n: number } | null = null; debrief: ReturnType<typeof debriefOf> | null = null; paths: Path[] = []; tested?: string; toast: string | null = null; truth = false; saves: Save[] = []; custom: Scenario[] = []; filter: { team?: Pid; q?: string } = {}
   basket: { name: string; actions: Action[] }[] = [{ name: 'Option A', actions: [] }]; set = { tour: true, quiet: false, still: false, zoom: 1, stop: true, rail: null as boolean | null }; known = false; cmd = false; improve = ''; bottleneck: unknown = null; cmdText = ''; chats: Record<string, Chat[]> = {}; learn: Partial<Record<Tag, { met: number; miss: number }>> = {}; diaries: { title: string; when: number; verdict: string }[] = []; private timer: any = null; private worker: Worker | null = null
   /** Nothing is shown or saved until the last visit has been read. */
-  ready = false; q = freshQ(); drill: Drill | null = null; calls: Call[] = []; more = false; fromMine = true; private stopDrill: (() => void) | null = null; lab = new Lab(() => this.bump(), m => this.say(m))
+  ready = false; q = freshQ(); drill: Drill | null = null; calls: Call[] = []; more = false; fromMine = true; private stopDrill: (() => void) | null = null; lab = new Lab(() => this.bump(), m => this.say(m)); strat = new Strat(() => this.bump(), m => this.say(m), () => this.remember())
   constructor() {
     this.runs = { current: { sim: new Sim(baseConfig(), 7), name: 'Baseline' }, sandbox: { sim: new Sim(baseConfig(), 7), name: 'Main' }, career: { sim: new Sim(baseConfig(), 21), name: 'Career' }, episode: { sim: new Sim(thursdayConfig(), 1), name: SCENARIOS[0].title } }
     this.ep = this.newEp(SCENARIOS[0], 'standard')
@@ -58,13 +59,13 @@ class Game {
   private newEp(s: Scenario, level: Level, career = false): Episode { return { s, level, asked: [], chosen: [], stage: 'brief', start: this.runs.career && career ? this.runs.career.sim.s.t : START, hint: 0, recovered: false, career, base: [] } }
   // ---- load and save
   async init() {
-    try { const j = JSON.parse(localStorage.getItem(LS) ?? '{}'); Object.assign(this.set, j.set ?? {}); this.learn = j.learn ?? {}; this.calls = Array.isArray(j.calls) ? j.calls : []; this.lab.worlds = Array.isArray(j.worlds) ? j.worlds : []; if (j.mode === 'crisis') { this.mode = 'crisis'; this.view = 'floor' } } catch { /* first run */ }
+    try { const j = JSON.parse(localStorage.getItem(LS) ?? '{}'); Object.assign(this.set, j.set ?? {}); this.learn = j.learn ?? {}; this.calls = Array.isArray(j.calls) ? j.calls : []; this.lab.worlds = Array.isArray(j.worlds) ? j.worlds : []; this.strat.read(j.strat); if (j.mode === 'crisis') { this.mode = 'crisis'; this.view = 'floor' } } catch { /* first run */ }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.set.still = true
     try { for (const k of ['sandbox', 'career', 'episode'] as Key[]) { const x = await getSave('auto-' + k); if (!x) continue; const m = migrate(x), e = m.extra; if (k === 'episode' && !e?.sid) continue; if (k === 'career') this.diaries = e?.diaries ?? []; this.runs[k] = { sim: this.load(m), name: m.name, parent: m.parent }; if (k === 'sandbox' && e?.q) { this.q = readQ(e.q); if (!this.q.played.length) this.q.step = 'decide' } if (k === 'episode') { const s = SCENARIOS.find(q => q.id === e.sid); if (s) { this.ep = { s, level: e.level, asked: e.asked, chosen: e.chosen.map((c: string) => [...s.options, s.recovery].find(o => o.id === c)!).filter(Boolean), stage: e.stage, start: START, hint: e.hint, recovered: e.recovered, base: [] }; this.chats = e.chats ?? {}; if (e.stage === 'debrief') this.review() } } } if (this.mode === 'crisis' && ((await getSave('auto-episode'))?.extra?.mode !== 'crisis' || !this.locked)) { this.mode = 'sandbox'; this.view = 'home' } const c = await getSave('custom'); if (c?.extra) this.custom = c.extra; await this.refresh() } catch { this.say('Saving is not available in this browser window. You can still play.') }
     this.ready = true; if (this.view === 'home') this.ensureTurn(); this.bump()
   }
   load(m: Save) { return new Sim(m.cfg, m.seed, m.decisions).runTo(m.t) }
-  remember() { if (this.ready) try { localStorage.setItem(LS, JSON.stringify({ set: this.set, learn: this.learn, mode: this.mode, calls: this.calls.slice(-200), worlds: this.lab.worlds })) } catch { /* private window */ } }
+  remember() { if (this.ready) try { localStorage.setItem(LS, JSON.stringify({ set: this.set, learn: this.learn, mode: this.mode, calls: this.calls.slice(-200), worlds: this.lab.worlds, strat: this.strat.state })) } catch { /* private window */ } }
   keep() { this.remember(); this.bump() }
   async refresh() { this.saves = (await listSaves()).filter(s => !s.id.startsWith('auto-') && s.id !== 'custom'); this.bump() }
   async auto() { if (!this.ready) return; const k = this.key, r = this.run; this.remember(); if (k === 'current') return; const e = this.ep; try { await putSave(makeSave({ id: 'auto-' + k, name: r.name, kind: k === 'career' ? 'career' : 'sandbox', parent: r.parent, cfg: r.sim.cfg, seed: r.sim.seed, decisions: r.sim.decisions, t: r.sim.s.t, extra: k === 'episode' && e && !e.career && !e.s.custom ? { sid: e.s.id, level: e.level, asked: e.asked, chosen: e.chosen.map(c => c.id), stage: e.stage, hint: e.hint, recovered: e.recovered, mode: this.mode, chats: this.chats } : { diaries: k === 'career' ? this.diaries : undefined, q: k === 'sandbox' ? this.q : undefined } })) } catch { /* private window */ } }
@@ -81,8 +82,8 @@ class Game {
     if (m === 'learning' || m === 'crisis') { if (!this.ep || was !== m) { this.view = 'scenarios' } else this.view = 'floor' } else this.view = m === 'experiments' ? 'experiments' : m === 'consulting' ? 'consulting' : 'floor'; this.keep()
   }
   go(v: ViewId) {
-    if (this.locked && (v === 'home' || v === 'train' || v === 'control')) return this.say('Finish the challenge first. You can pause to read at any time.'); this.more = false; if (!['floor', 'workflow', 'lenses'].includes(v)) this.pause()
-    if (v === 'home' || v === 'control') { this.pause(); if (this.key !== 'sandbox' || this.mode !== 'sandbox') { this.mode = 'sandbox'; this.sel = null } } if (v === 'home') this.ensureTurn(); if (v === 'control') this.lab.open(this.runs.sandbox.sim); if (v === 'train' && this.view === 'train' && this.drill?.step === 'result') this.drill = null
+    if (this.locked && (v === 'home' || v === 'strategy' || v === 'train' || v === 'control')) return this.say('Finish the challenge first. You can pause to read at any time.'); this.more = false; if (!['floor', 'workflow', 'lenses'].includes(v)) this.pause()
+    if (v === 'home' || v === 'strategy' || v === 'control') { this.pause(); if (this.key !== 'sandbox' || this.mode !== 'sandbox') { this.mode = 'sandbox'; this.sel = null } } if (v === 'home') this.ensureTurn(); if (v === 'control') this.lab.open(this.runs.sandbox.sim); if (v === 'strategy') this.strat.wake(); if (v === 'strategy' && this.view === 'strategy' && (this.strat.book || this.strat.play?.step === 'end')) this.strat.leave(); if (v === 'train' && this.view === 'train' && this.drill?.step === 'result') this.drill = null
     this.view = v; this.remember(); this.bump(); document.querySelector('main')?.scrollTo(0, 0)
   }
   /** From the menu. Leaving an exercise brings the player back to their own section. */

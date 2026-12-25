@@ -1,5 +1,5 @@
 import type { Cal } from './calendar'
-export const ENGINE_VERSION = '1.0.0'
+export const ENGINE_VERSION = '1.1.0'
 export const DATA_VERSION = 1
 export type Pid = 'wave' | 'bridge' | 'horizon' | 'workshop'
 export type Skill = 'ai' | 'power' | 'sap' | 'gis' | 'web' | 'integration' | 'release'
@@ -15,6 +15,8 @@ export interface Policy {
   style: 'balanced' | 'delegate' | 'close'; coaching: boolean; recognition: boolean; spread: boolean; leaveHandover: boolean
   precheck: boolean; evidenceEarly: boolean; designPrep: boolean; peerReview: boolean; testAuto: boolean; checklist: boolean; incidentReview: boolean; docs: boolean
   ai: number; tool: 'none' | 'boards' | 'cicd' | 'knowledge' | 'monitoring'; toolAdoption: number; extraCap: number
+  /** Safety margin leads add to a new date. Missing in older saves, which means none. */
+  margin?: number
 }
 export interface Config {
   cal: Cal; subLeads: number; demand: [number, number]; support: [number, number]; mix: [number, number, number]

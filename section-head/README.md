@@ -17,20 +17,41 @@ Your game is saved in the browser on this computer. Use the same browser each ti
 
 If the page stays blank, use Chrome or Edge. If you have Node.js, `npm start` opens the same game at `http://127.0.0.1:4318`, with nothing to install first. Saves from the two ways of opening are separate. Move them with a backup.
 
+## Four places
+
+| Tab | What it is for |
+|---|---|
+| **Home** | Run your section one week at a time. One decision a week. Twelve weeks make a quarter |
+| **Train** | 32 short exercises. Choose, predict what will happen, say how sure you are, then see |
+| **Control room** | Move a dial and see 12 weeks played 24 times. Find out what matters most |
+| **Reports** | Weekly status, Excel, slides and 22 more documents, made from your run |
+
+Everything else is under **More**: the operations floor, the workflow, 17 section views, experiments, crisis, career and consulting.
+
 ## Your first ten minutes
 
-1. Skip the tour. You are at Monday 09:00 and time is paused.
-2. Choose **Ask for a status update**, then **Run to the outcome**. The date is missed.
-3. Choose **Try again**, then **Open the review history**. Now you can see what the 80% was hiding.
-4. Choose **Check the next dependency**, then **Run to the outcome**. The date is met.
-5. Open **Where the paths split** to see the exact moment that mattered.
-6. Choose **Go to the sandbox** to run the whole section.
+1. **Home.** Skip the tour. Pick one of the three choices, then **Run the week**. Play two or three weeks. Select a team to ask why it is on or off track. Green means no problem was *reported*.
+2. **Train.** Start **The Thursday promise**. Choose **Check the next dependency**, predict the finish date, then see it played 20 times against every other choice.
+3. **Control room.** Select **What matters most?** Then set **Safety margin on dates** to +30% and watch dates met.
+4. Select **Play this world** to run your section that way, or finish your quarter on Home. The review replays your rules over 24 other quarters, so you can tell skill from luck.
 
-Keyboard only: `Tab` and `Enter` open anything, `Space` plays or pauses, `N` goes to the next event, `C` changes something, `Esc` closes. **Settings → Quiet view** replaces the pictures with lists.
+Keyboard only: `Tab` and `Enter` open anything, `C` changes something, `Esc` closes. On the floor, `Space` plays or pauses and `N` goes to the next event. **Settings → Quiet view** replaces the pictures with lists.
+
+## What the control room shows on day one
+
+| Dial | Dates met, low to high setting |
+|---|---|
+| ISRP review time, 2 to 6 hours a day | 18% → 50% |
+| Safety margin on dates, none to +50% | 37% → 63% |
+| Sent back by ISRP, 5% to 40% | 48% → 30% |
+| New requests, 2 to 5 a week | 45% → 30% |
+| Active jobs each, urgent reserve, coding assistant, large projects | No clear effect |
+
+Middle of 16 fictional runs of 12 weeks. A safety margin keeps more promises. It does not make work faster.
 
 ## First three experiments
 
-Open **Experiments**. Each is one click and takes under 15 seconds.
+Open **More → Experiments**. Each is one click and takes under 15 seconds.
 
 | Test | Question | What 100 fictional runs showed (12 weeks, seed 1) |
 |---|---|---|
@@ -42,7 +63,7 @@ These numbers describe the game, not your section.
 
 ## Where are the assumptions?
 
-In the game: **What do we actually know?**, at the bottom of the left menu. In the code: `src/content/assumptions.ts`.
+In the game: **More → What do we actually know?** Your own numbers there also reach Home, the control room and experiments. In the code: `src/content/assumptions.ts`.
 
 ## For whoever maintains it
 

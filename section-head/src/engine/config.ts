@@ -36,6 +36,6 @@ export function validateConfig(c: Config): string[] {
   const e: string[] = [], r = (n: string, v: number, a: number, b: number) => { if (!(v >= a && v <= b)) e.push(`${n} must be between ${a} and ${b}`) }
   r('Requests per week (low)', c.demand[0], 0, 20); r('Requests per week (high)', c.demand[1], c.demand[0], 20); r('Switch cost', c.switchMin, 0, 45); r('ISRP daily review minutes', c.isrpBudget, 30, 480)
   r('ISRP return probability', c.isrpReturn, 0, .9); r('Active assignments', c.policy.wip, 1, 6); r('Reserve', c.policy.reserve, 0, .5); r('Sub-leads', c.subLeads, 3, 5); r('Benefit scale', c.benefitScale, 0, 2); r('Working hours', c.cal.hours, 4, 10)
-  r('Preventable share', c.repeatShare, 0, 1); r('External demand', c.extDemand, 0, 10); r('AI adoption', c.policy.ai, 0, 1); r('Working days', c.cal.workdays.length, 1, 7)
+  r('Preventable share', c.repeatShare, 0, 1); r('External demand', c.extDemand, 0, 10); r('AI adoption', c.policy.ai, 0, 1); r('Working days', c.cal.workdays.length, 1, 7); r('Safety margin', c.policy.margin ?? 0, 0, 1)
   return e
 }

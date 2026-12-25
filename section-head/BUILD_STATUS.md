@@ -1,7 +1,20 @@
 # Build status
 
-Version 1.0.0. Engine 1.0.0. Last full check: 25 December 2026.
-122 of 122 engine and content tests passed (`npm test`, 10 s). 19 of 19 browser checks passed (`npm run e2e`, 20 s).
+Version 2.0.0. Engine 1.1.0. Last full check: 25 December 2026.
+139 of 139 engine and content tests passed (`npm test`, 11 s). 27 of 27 browser checks passed (`npm run e2e`, 68 s).
+
+## What version 2 added
+
+| New | What it does | Evidence |
+|---|---|---|
+| Home | The section one week at a time: four teams, three numbers, one decision | browser "A week: pick, run, read, take it back, reload", "Asking a lead can bring out a hidden return, once a week" |
+| Quarter review | Your quarter against the same quarter with no decisions, then your rules over 24 other quarters | browser "A quarter ends in a review that separates luck from rules" |
+| Train | All 32 scenarios as choose, predict, see. Predictions are locked before the answer is shown and scored over 20 matched versions | browser "Exercise: choose, predict, see, keep the record", "All 32 exercises give an answer that can be checked" |
+| Control room | Nine dials with live results, a ranking of what matters, saved worlds, one surprise at a time | browser "Control room: dials, luck band, ranking, surprise, worlds" |
+| One shared section | Numbers and rules set anywhere now reach Home, the control room and Experiments. Version 1 experiments ignored them | browser "One world: a setting reaches the home screen and the experiments" |
+| Safety margin on dates | New rule in the engine. The default is none, so older runs replay unchanged | `tests/play.test.ts` |
+
+The old left menu is now four tabs and **More**. No screen was removed.
 
 ## Acceptance table
 
@@ -31,9 +44,11 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 
 | Job | Time |
 |---|---|
-| Three simulated years, one run | 1.9 s |
-| 100 matched pairs, 12 weeks, three options, with other checks running | 8.9 s |
-| 1,000 matched pairs, 12 weeks, two options | 42 s; longest pause on screen 71 ms |
+| Move a dial, see the new result (24 runs) | 0.6 s |
+| What matters most (256 runs) | 2.8 s |
+| Three simulated years, one run, with other checks running | 2.1 s |
+| 100 matched pairs, 12 weeks, three options, with other checks running | 7.9 s |
+| 1,000 matched pairs, 12 weeks, two options (measured on version 1) | 42 s; longest pause on screen 71 ms |
 
 ## Not checked
 
@@ -55,12 +70,14 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 
 ## Open issues
 
+- One quarter is mostly luck. Good decisions can still end in a flat quarter. The review says so and replays the lasting rules. One-off fixes, such as moving one date, are not replayed.
+- The control room starts every test on a fresh section with your numbers and rules. It does not start from the exact week you are in.
 - Saves live in the browser. Clearing browser data deletes them. Use Saves → Download a backup.
 - Opening the file directly and using `npm start` keep separate saves.
 
 ## Exact next task
 
-Open the game on the owner's Windows or Mac laptop, play the Thursday promise, download the Excel and PowerPoint files, and open both in Microsoft Office. Fix what breaks. Then add editable decision weights in `src/coach/coach.ts` (`rank`) and `src/ui/Pages.tsx` (`Consulting`).
+Open the game on the owner's Windows or Mac laptop, play one full quarter on Home and three exercises in Train, download the Excel and PowerPoint files, and open both in Microsoft Office. Fix what breaks. Then add editable decision weights in `src/coach/coach.ts` (`rank`) and `src/ui/Pages.tsx` (`Consulting`).
 
 ## Start here (Codex or Claude Code)
 
@@ -77,8 +94,8 @@ npm run e2e          # browser checks on the built file; needs Playwright with C
 |---|---|
 | `src/engine` | Simulation rules. No screen code. Same seed, same result |
 | `src/content` | Scenarios, assumptions, changes, practice cards, stakeholders |
-| `src/nlp`, `src/coach` | Typed commands; advice, diagnosis and debriefs |
+| `src/nlp`, `src/coach` | Typed commands; advice, diagnosis and debriefs. `turns.ts` weekly play, `calls.ts` predictions, `dials.ts` control room |
 | `src/reports`, `src/persistence` | Documents and files; saves and backups |
-| `src/ui` | Screens |
+| `src/ui` | Screens. `Home`, `Train`, `Control` are the main three; `lab.ts` runs the background tests |
 
 Rules to keep: approvals are never skippable, headcount stays at 30, nothing real is imported, every export says "Fictional simulation • Training only."

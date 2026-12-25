@@ -89,7 +89,7 @@ export class Sim {
     let e = 0, g = 0; for (const id of c.tasks) { const t = this.s.tasks[id]; if (t.status === 'done' || t.status === 'cancelled') continue; if (t.kind === 'gate') g += t.step === 'tcoe' || t.step === 'design' ? 0 : 3.5; else if (t.kind === 'slot') g += 3; else e += t.remain }
     return Math.max(3, Math.round((e / (c.type === 'substantial' ? 600 : 300) + g) * .95)) // optimistic lead estimate, held constant for every policy
   }
-  private commit(c: Case) { c.due = closeAt(this.cfg.cal, dayOf(addWorkdays(this.cfg.cal, this.s.t, this.estimateDays(c)))); c.dueOriginal ??= c.due }
+  private commit(c: Case) { c.due = closeAt(this.cfg.cal, dayOf(addWorkdays(this.cfg.cal, this.s.t, Math.round(this.estimateDays(c) * (1 + (this.s.policy.margin ?? 0)))))); c.dueOriginal ??= c.due }
   private seedCases() {
     for (const x of SEEDS) {
       const created = clampWork(this.cfg.cal, START - x.ageDays * DAY), c = blankCase({ id: x.id, name: x.name, portfolio: x.p, type: x.type, skill: x.skill, effortH: x.h, created, sponsor: x.sponsor, influence: x.influence, value: x.value, registeredAt: created + DAY })

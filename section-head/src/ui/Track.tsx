@@ -2,8 +2,8 @@ import { fmtDate, fmtShort } from '../engine/calendar'
 import { COST, parts, SIZES, STAGES, TRUNS, USUAL, wd, WAYS, type Line, type Shot, type Truth, type WayId } from '../coach/track'
 import { GOODS, LIKE, RULES, WAY, WEEKS4, WHYS } from '../content/track'
 import { NOTICE } from '../reports/docs'
-import { Chart, download, Tabs } from './bits'
-import { nb, SEEN_NOTE } from './Hard'
+import { Chart, download, Tabs, Src } from './bits'
+import { nb } from './Hard'
 import { RES, type TrackTab } from './states'
 import { useGame } from './store'
 const pc = (x: number | null) => x === null ? 'none' : Math.round(x * 100) + '%', way = (id: WayId) => WAY.find(w => w.id === id)!
@@ -40,7 +40,7 @@ function Why() {
 }
 function GoodOnes() {
   return <><h1 className="s-h" tabIndex={-1}>Good practice: show the work, do not write about it</h1><div className="t-start"><section className="panel"><h2>Start with three rules</h2><ol>{RULES.map(r => <li key={r}>{r}</li>)}</ol><Get /></section><section className="panel"><h2>A four-week start</h2><dl className="t-weeks">{WEEKS4.map(([w, d]) => <div key={w}><dt>{w}</dt><dd>{d}</dd></div>)}</dl></section></div>
-    <h2 className="t-h2">How others do it</h2><div className="s-best">{GOODS.map(p => <article key={p.t} className="panel s-card"><p className="ey">{p.who}</p><h2>{p.t}</h2><p>{p.d}</p><div className="todo"><small>On Monday</small><p>{p.monday}</p></div><p><b>The trap.</b> {p.trap}</p><p className="s-src">Further reading: {p.source.by}, “{p.source.title}”. {p.source.says} <span>{p.source.url}</span> {SEEN_NOTE}</p></article>)}</div></>
+    <h2 className="t-h2">How others do it</h2><div className="s-best">{GOODS.map(p => <article key={p.t} className="panel s-card"><p className="ey">{p.who}</p><h2>{p.t}</h2><p>{p.d}</p><div className="todo"><small>On Monday</small><p>{p.monday}</p></div><p><b>The trap.</b> {p.trap}</p><Src s={p.source} /></article>)}</div></>
 }
 function Get() {
   const g = useGame()

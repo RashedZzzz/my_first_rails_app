@@ -10,6 +10,7 @@ import { callOf, HRUNS, setting, verdicts, type HardData } from '../src/coach/ha
 import { SIZES, truth, WAYS, world, type TrackData } from '../src/coach/track'
 import { HABITS, SELF, STAGES } from '../src/content/grow'
 import { CALLS, chosen } from '../src/content/hard'
+import { MOVES } from '../src/content/problems'
 import { GOODS, LIKE, WAY, WHYS } from '../src/content/track'
 import { Follow, Grower, HardCalls } from '../src/ui/states'
 const R = raw as unknown as { engine: string; hard: HardData; grow: GrowData; track: TrackData }, ALL = CALLS.flatMap(c => c.situations.map(s => ({ c, s }))), V = (c: (typeof CALLS)[0], s: { id: string }) => verdicts(c, R.hard.cells[c.id][s.id], R.hard.n)
@@ -50,6 +51,7 @@ describe('Following many projects', () => {
     expect(T[60].mix.blind! / T[10].mix.blind!).toBeGreaterThan(2.5); expect(Math.abs(T[60].rule.blind! - T[10].rule.blind!)).toBeLessThan(.5); expect(T[34].rule.blind!).toBeLessThan(T[34].mix.blind! * .6); expect(T[34].rule.you!).toBeLessThan(T[34].mix.you! / 4)
     for (const n of SIZES) expect(Math.abs(T[n].rule.verified! - T[n].mix.verified!) / T[n].mix.verified!, 'finished').toBeLessThan(.05) // seeing is not fixing
   })
+  test('every source says honestly whether its page was read', () => { const L = [...GOODS.map(g => g.source), ...STAGES.flatMap(s => s.source ? [s.source] : []), ...CALLS.flatMap(c => c.source ? [c.source] : []), ...MOVES.flatMap(m => m.source ? [m.source] : [])]; expect(L.filter(s => s.read)).toHaveLength(9); for (const s of L) { if (s.read) expect(s.read).toMatch(/^\d+ \w+ 20\d\d$/); expect(!!s.read, s.url).toBe(/basecamp\.com|handbook\.gitlab\.com|dora\.dev|commoncog\.com/.test(s.url)) } })
   test('every way, reason and practice is written out', () => { expect(WAY.map(w => w.id)).toEqual(WAYS); expect(WHYS).toHaveLength(3); for (const g of GOODS) { expect(g.source.url).toMatch(/^https:\/\//); for (const x of [g.d, g.monday, g.trap]) expect(x.length).toBeGreaterThan(20) } expect(LIKE[0].w.n).toBe(34) })
 })
 describe('What is kept between visits', () => {

@@ -4,8 +4,8 @@ import { median, pct } from '../engine/metrics'
 import { against, causeOf, effect, EVENTS, GUESS, NAME, pattern, read, sentence, show, SIDES, WATCH, worse, YRUNS, type Effect, type Num, type Play, type Reading } from '../coach/strategy'
 import { ASKS, KIND, MOVES, move, movesFor, problem, PROBLEMS, type Cause, type Kind, type Move, type Problem } from '../content/problems'
 import { NOTICE } from '../reports/docs'
-import { Chart, Tabs } from './bits'
-import { Hard, HardCards, SEEN_NOTE } from './Hard'
+import { Chart, Tabs, Src } from './bits'
+import { Hard, HardCards } from './Hard'
 import { useGame } from './store'
 import { OUT, type Tab } from './strat'
 const HABITS: [string, string][] = [['Find the limit', 'What one thing is holding everything back?'], ['Remove before you add', 'What can we stop or change first?'], ['Can we undo it?', 'If yes, decide fast. If no, slow down.'], ['Look one step further', 'What happens after the first result?'], ['Set a stop signal', 'What would prove me wrong, and by when?']]
@@ -101,7 +101,7 @@ function Grid({ P, cid }: { P: Problem; cid?: string }) {
       <tbody>{ms.map(m => <tr key={m.id}><th scope="row"><span className="s-k">{KIND[m.kind].n}</span>{m.name}</th>{P.causes.map(c => { const x = at(c, m.id); return <td key={c.id} className={(x ? x.e : '') + (c.plan.includes(m.id) ? ' fit' : '')}>{x ? <span data-tip={`${show(k, OUT.causes[c.id].v.none[k]![0])} without it, ${x.t} with it. Better in ${x.up} of ${OUT.n} versions, worse in ${x.dn}.`} tabIndex={0}><i aria-hidden="true">{MARK[x.e][0]}</i>{MARK[x.e][1]}<em>{x.t}</em>{c.plan.includes(m.id) && <span className="s-fit">Best fit</span>}</span> : <span className="muted">Not used here</span>}</td> })}</tr>)}</tbody></table></div>
     <p className="muted s-foot">“Better” and “worse” need three in four versions to agree and a change you would notice. How strong each move is, is an assumption of this game. Test it small at work.</p></>
 }
-function Card({ m }: { m: Move }) { return <article className="panel s-card"><h2>{m.name}</h2><p>{m.how}</p><h3>How to do it</h3><ol>{m.steps.map(s => <li key={s}>{s}</li>)}</ol><div className="todo"><small>On Monday</small><p>{m.monday}</p></div><p><b>The trap.</b> {m.trap}</p><p><b>The price.</b> {m.cost}</p><Undo m={m} />{m.source ? <p className="s-src">Further reading: {m.source.by}, “{m.source.title}”. {m.source.says} <span>{m.source.url}</span> {SEEN_NOTE}</p> : <p className="s-src">Common management practice. No study is claimed.</p>}</article> }
+function Card({ m }: { m: Move }) { return <article className="panel s-card"><h2>{m.name}</h2><p>{m.how}</p><h3>How to do it</h3><ol>{m.steps.map(s => <li key={s}>{s}</li>)}</ol><div className="todo"><small>On Monday</small><p>{m.monday}</p></div><p><b>The trap.</b> {m.trap}</p><p><b>The price.</b> {m.cost}</p><Undo m={m} />{m.source ? <Src s={m.source} /> : <p className="s-src">Common management practice. No study is claimed.</p>}</article> }
 function Best({ P, cid }: { P: Problem; cid?: string }) {
   const [id, set] = useState(cid ?? P.causes[0].id), c = P.causes.find(x => x.id === id)!, o = OUT.causes[id], r = read(c.tell, o.facts, OUT.usual), k = P.key, b = o.v.none[k]![0], w = o.v.plan[k]!, t = o.v[c.tempting][k]!, e = effect(k, b, t, OUT.n)
   return <><div className="s-seg seg" role="group" aria-label="Reason">{P.causes.map(x => <button key={x.id} aria-pressed={x.id === id} onClick={() => set(x.id)}>{x.name}</button>)}</div><h1 className="s-h" tabIndex={-1}>{c.lesson}</h1>

@@ -1,7 +1,7 @@
 import { HALVES, HWEEKS, learned, LEARN, PATHS, profile, stageOf, TESTS, type Half, type Path } from '../coach/grow'
 import { GOOD, HABITS, habit, SELF, STAGES, type HabitId } from '../content/grow'
-import { Chart, Tabs } from './bits'
-import { nb, SEEN_NOTE } from './Hard'
+import { Chart, Tabs, Src } from './bits'
+import { nb } from './Hard'
 import { GN, RES, type GrowTab } from './states'
 import { useGame } from './store'
 const TABS: [GrowTab, string][] = [['stages', 'The five stages'], ['self', 'Where are you today?'], ['play', 'Grow one yourself'], ['paths', 'Which way is quickest?']], H6 = Array.from({ length: HALVES }, (_, i) => i), when = (q: number) => `Year ${Math.floor(q / 2) + 1}, ${q % 2 ? 'second' : 'first'} half`
@@ -10,7 +10,7 @@ export function Grow() { const G = useGame().grower; return <div className="grow
 function Stages() {
   const G = useGame().grower, s = STAGES[G.stage], next = HABITS.filter(h => h.stage === s.n + 1)
   return <><h1 className="s-h" tabIndex={-1}>A department grows up in five stages, one after the other</h1><div className="stairs" role="group" aria-label="Stages">{STAGES.map((x, i) => <button key={x.n} aria-pressed={i === G.stage} style={{ '--k': i } as React.CSSProperties} className={'st' + x.n} onClick={() => G.pick(i)}><b>{x.n}. {x.name}</b><small>{x.feel}</small></button>)}</div>
-    <div className="g-st" aria-live="polite"><section className="panel"><h2>What you see</h2><ul>{s.see.map(x => <li key={x}>{x}</li>)}</ul><h2>The test for this stage</h2><p>{s.test}</p></section><section className="panel"><h2>Your job as the head</h2><p className="g-job">{s.job}</p>{next.length > 0 ? <><h2>Habits that take you to stage {s.n + 1}</h2><ul>{next.map(h => <li key={h.id}>{h.name}</li>)}</ul></> : <p>No new habits. Keep the eleven you have alive.</p>}</section><section className="panel"><h2>The trap</h2><p>{s.trap}</p>{s.source && <p className="s-src">Further reading: {s.source.by}, “{s.source.title}”. {s.source.says} <span>{s.source.url}</span> {SEEN_NOTE}</p>}<div className="run">{G.stage < 4 ? <button onClick={() => G.pick(G.stage + 1)}>Next stage</button> : <button onClick={() => G.pick(0)}>Back to the first</button>}<button className="go" onClick={() => G.turn('self')}>Where are you today?</button></div></section></div>
+    <div className="g-st" aria-live="polite"><section className="panel"><h2>What you see</h2><ul>{s.see.map(x => <li key={x}>{x}</li>)}</ul><h2>The test for this stage</h2><p>{s.test}</p></section><section className="panel"><h2>Your job as the head</h2><p className="g-job">{s.job}</p>{next.length > 0 ? <><h2>Habits that take you to stage {s.n + 1}</h2><ul>{next.map(h => <li key={h.id}>{h.name}</li>)}</ul></> : <p>No new habits. Keep the eleven you have alive.</p>}</section><section className="panel"><h2>The trap</h2><p>{s.trap}</p>{s.source && <Src s={s.source} />}<div className="run">{G.stage < 4 ? <button onClick={() => G.pick(G.stage + 1)}>Next stage</button> : <button onClick={() => G.pick(0)}>Back to the first</button>}<button className="go" onClick={() => G.turn('self')}>Where are you today?</button></div></section></div>
     <p className="muted s-foot">Stages like these are a common idea in management. The tests, and the numbers in them, belong to this game.</p></>
 }
 /** Six questions about the player's own section. Nothing is sent anywhere. */

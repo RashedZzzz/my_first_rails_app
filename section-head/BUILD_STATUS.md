@@ -1,7 +1,7 @@
 # Build status
 
 Version 3.0.0. Engine 1.3.0. Last full check: 26 December 2026.
-187 of 187 engine and content tests passed (`npm test`, 27 s). 35 of 35 browser checks passed (`npm run e2e`, 99 s).
+188 of 188 engine and content tests passed (`npm test`, 29 s). 35 of 35 browser checks passed (`npm run e2e`, 107 s).
 
 ## What version 3 added
 
@@ -93,7 +93,7 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 - Meeting agenda and follow-up owner as settings. Purpose, people, frequency, day, length and preparation can be set.
 - Sliders for stakeholder rivalry, credit and blame.
 - Hints in Crisis. The brief asks for no spoilers in one place and optional hints in another. Learning has hints, Crisis has none.
-- Research links. Only one of the 13 outside articles in the library was read. The sources named in Strategy, Track and Grow were seen in search results only, because this environment could not open the pages. Both are marked on screen. No source sets a number in the game.
+- Research links. Two of the 13 outside pages in the library were read. Of the pages named in Strategy, Track and Grow, eight were read on 26 December 2026 and the wording was corrected to match. The rest were seen in search results only. Each one says so on screen. No source sets a number in the game.
 
 ## Open issues
 

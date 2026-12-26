@@ -1,6 +1,6 @@
 import { verdicts, type HardCell, type Verdict } from '../coach/hard'
 import { CALLS, chosen, type Answer, type HardCall, type Situation } from '../content/hard'
-import { Tbl } from './bits'
+import { Tbl, Src } from './bits'
 import { useGame } from './store'
 import { RES } from './states'
 const N = RES.hard.n, SIGN: Record<Verdict, [string, string]> = { best: ['✓', 'Works best here'], less: ['–', 'Helps less here'], none: ['✗', 'Does not help here'] }
@@ -34,6 +34,5 @@ function Result({ c, s }: { c: HardCall; s: Situation }) {
     {s.list && <p className="muted">You started: {me.id === 'all' ? 'all twelve' : chosen(s, me.id).map(i => s.list!.find(r => r.id === i)!.name).join(', ')}.</p>}</section>
     <section className="panel"><p className="ey">The fact that decides</p><h2>{s.clues[s.tell]}</h2><p>{s.why}</p><div className="todo"><small>Say it like this</small><p>{s.say}</p></div><p className="s-les">{c.rule}</p><div className="run"><button className="go" onClick={() => H.next()}>Next situation</button><button onClick={() => H.retry()}>Answer again</button></div></section></div>
     <section className="hc-grid"><h2>The same answers in other situations</h2><div className="tw"><table className="s-grid"><thead><tr><th scope="col">Answer</th>{c.situations.map(q => <th key={q.id} scope="col" className={q.id === s.id ? 'at' : ''}>{q.id === s.id && <small>You are here</small>}{q.name}</th>)}</tr></thead><tbody>{c.answers.map(a => <tr key={a.id}><th scope="row">{a.name}</th>{c.situations.map(q => { const Y = RES.hard.cells[c.id][q.id], w = verdicts(c, Y, N)[a.id]; return <td key={q.id} className={{ best: 'much fit', less: 'some', none: '' }[w]}><span data-tip={told(c, q, a, Y[a.id])} tabIndex={0}><i aria-hidden="true">{SIGN[w][0]}</i>{SIGN[w][1]}</span></td> })}</tr>)}</tbody></table></div>
-      <div className="two2 hc-two"><div><b>How to do it</b><ol>{c.steps.map(x => <li key={x}>{x}</li>)}</ol></div><div><b>The trap</b><p>{c.trap}</p>{c.source ? <p className="s-src">Further reading: {c.source.by}, “{c.source.title}”. {c.source.says} <span>{c.source.url}</span> {SEEN_NOTE}</p> : <p className="s-src">Common management practice. No study is claimed.</p>}</div></div></section></>
+      <div className="two2 hc-two"><div><b>How to do it</b><ol>{c.steps.map(x => <li key={x}>{x}</li>)}</ol></div><div><b>The trap</b><p>{c.trap}</p>{c.source ? <Src s={c.source} /> : <p className="s-src">Common management practice. No study is claimed.</p>}</div></div></section></>
 }
-export const SEEN_NOTE = 'Seen in a web search. The page itself was not opened, so read it before you quote it.'

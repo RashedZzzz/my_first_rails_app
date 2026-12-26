@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import type { Source } from '../content/problems'
 /** Small shared pieces. Every chart has a table, a unit and a stated denominator. */
 export const Tbl = ({ head, rows, right = [], cap }: { head: ReactNode[]; rows: ReactNode[][]; right?: number[]; cap?: string }) => <div className="tw"><table>{cap && <caption>{cap}</caption>}<thead><tr>{head.map((h, i) => <th key={i} className={right.includes(i) ? 'r' : ''} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={right.includes(j) ? 'r' : ''}>{c}</td>)}</tr>)}</tbody></table></div>
 export function Chart({ title, note, head, rows, right, children, legend }: { title: string; note: string; head: ReactNode[]; rows: ReactNode[][]; right?: number[]; children: ReactNode; legend?: [string, string][] }) {
@@ -24,3 +25,5 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
 }
 export const Tabs = <T extends string>({ items, on, set }: { items: [T, string][]; on: T; set: (t: T) => void }) => <div className="tabs" role="tablist">{items.map(([k, n]) => <button key={k} role="tab" aria-selected={on === k} className={on === k ? 'on' : ''} onClick={() => set(k)}>{n}</button>)}</div>
 export function download(name: string, data: BlobPart, type: string) { const u = URL.createObjectURL(new Blob([data], { type })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
+/** Where an idea comes from, and whether the page itself was read. */
+export const Src = ({ s }: { s: Source }) => <p className="s-src">Further reading: {s.by}, “{s.title}”. {s.says} <span>{s.url}</span> {s.read ? `Page read on ${s.read}.` : 'Seen in a web search. The page itself was not opened, so read it before you quote it.'}</p>

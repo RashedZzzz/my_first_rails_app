@@ -1,7 +1,7 @@
 {
   "name": "section-head-demand-to-delivery",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 4317 --strictPort",
@@ -9,7 +9,8 @@
     "start": "node launcher/serve.mjs",
     "test": "vitest run",
     "e2e": "node e2e/smoke.mjs",
-    "outcomes": "rolldown scripts/outcomes.ts -o node_modules/.cache/outcomes.mjs --platform node && node node_modules/.cache/outcomes.mjs"
+    "outcomes": "rolldown scripts/outcomes.ts -o node_modules/.cache/outcomes.mjs --platform node && node node_modules/.cache/outcomes.mjs",
+    "results": "rolldown scripts/results.ts -o node_modules/.cache/results.mjs --platform node && node node_modules/.cache/results.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

@@ -2,6 +2,7 @@ import type { Config, Policy } from '../engine/types'
 import type { Row, RunSpec, Variant } from '../engine/compare'
 import { PRESETS, rankSpec, readWorld, rulesOf, SHOCKS, variant, type World } from '../coach/dials'
 import type { Sim } from '../engine/engine'
+import type { Job } from '../coach/jobs'
 import Worker_ from '../engine/worker?worker&inline'
 /** Shares matched runs between a few background workers and reports as results arrive. Returns a way to stop. */
 export function pool(spec: RunSpec, on: (rows: Row[][], done: boolean) => void, fail: (m: string) => void): () => void {
@@ -9,6 +10,12 @@ export function pool(spec: RunSpec, on: (rows: Row[][], done: boolean) => void, 
   const end = () => { dead = true; W.forEach(w => w.terminate()) }
   for (let j = 0; j < k; j++) { const w = new Worker_(); W.push(w); w.onmessage = e => { if (dead) return; const d = e.data; if (d.type === 'error') { end(); fail(d.message) } else if (d.type === 'rows') { for (const [i, r] of d.rows) out[i] = r; on(out.filter((x): x is Row[] => !!x), false) } else if (d.type === 'done' && !--left) { end(); on(out.filter((x): x is Row[] => !!x), true) } }; w.postMessage({ cmd: 'run', spec, live: true, at: Array.from({ length: spec.n }, (_, i) => i).filter(i => i % k === j) }) }
   return end
+}
+/** Shares separate jobs between a few background workers. Each result is handed over as it arrives. Returns a way to stop. */
+export function crew(jobs: Job[], on: (i: number, r: any) => void, end: () => void, fail: (m: string) => void): () => void {
+  const k = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1, jobs.length)), W: Worker[] = []; let left = k, dead = false; const stop = () => { dead = true; W.forEach(w => w.terminate()) }
+  for (let j = 0; j < k; j++) { const w = new Worker_(); W.push(w); w.onmessage = e => { if (dead) return; const d = e.data; if (d.type === 'error') { stop(); fail(d.message) } else if (d.type === 'job') on(d.i, d.r); else if (d.type === 'done' && !--left) { stop(); end() } }; w.postMessage({ cmd: 'jobs', jobs: jobs.map((x, i) => [i, x]).filter((_, i) => i % k === j) }) }
+  return stop
 }
 export interface Saved { name: string; w: World; shock: string | null }
 const N = 24, DAYS = 84, SEED = 100

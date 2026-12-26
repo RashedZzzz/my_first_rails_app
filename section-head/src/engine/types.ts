@@ -1,5 +1,5 @@
 import type { Cal } from './calendar'
-export const ENGINE_VERSION = '1.2.0'
+export const ENGINE_VERSION = '1.3.0'
 export const DATA_VERSION = 1
 export type Pid = 'wave' | 'bridge' | 'horizon' | 'workshop'
 export type Skill = 'ai' | 'power' | 'sap' | 'gis' | 'web' | 'integration' | 'release'
@@ -32,6 +32,8 @@ export interface Config {
   rates: { lead: number; sub: number; dev: number; aiSeatMonth: number; toolSeatMonth: number; delayDay: number }
   /** Release slots in each Tuesday and Thursday window. Missing means 2. */
   slots?: number
+  /** Longest time, in working days, before the team itself notices returned work. Missing means 5. */
+  notice?: number
   policy: Policy; fixture: 'none' | 'thursday'; scenario?: string; setup: Action[]; focal?: string
 }
 export interface Person {
@@ -85,6 +87,8 @@ export type Action =
   | { type: 'request'; what: string; to: string }
   | { type: 'org'; subs: number }
   | { type: 'extra'; caseId: string; hours: number }
+  /** Time people give to something new, such as learning a habit or writing a report. */
+  | { type: 'load'; minutes: number; who: 'leads' | 'all' }
   | { type: 'note'; text: string }
 export interface Timed { t: number; a: Action }
 export interface GateState { id: GateId; q: { task: string; at: number; min: number }[]; cur: { task: string; at: number; start: number; end: number; min: number } | null; reviewMin: number; served: number; closedUntil?: number; mult: number; multUntil?: number; waits: number[] }

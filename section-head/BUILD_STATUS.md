@@ -1,7 +1,19 @@
 # Build status
 
-Version 2.1.0. Engine 1.2.0. Last full check: 25 December 2026.
-159 of 159 engine and content tests passed (`npm test`, 16 s). 31 of 31 browser checks passed (`npm run e2e`, 74 s).
+Version 3.0.0. Engine 1.3.0. Last full check: 26 December 2026.
+187 of 187 engine and content tests passed (`npm test`, 27 s). 35 of 35 browser checks passed (`npm run e2e`, 99 s).
+
+## What version 3 added
+
+| New | What it does | Evidence |
+|---|---|---|
+| Three hard calls (in Strategy) | When to push back, who gets your people, what to say no to. Three situations each, every answer played in 20 versions | `tests/growth.test.ts`: "the answers called best are the ones the results call best", "the clues are true…"; browser "Hard calls: decide, see why, every answer in every situation reads well" |
+| Track tab | Five ways to follow 10 to 60 projects, played live when a slider moves. What you see against what is true. The weekly report told two ways | `tests/track-live.test.ts`; browser "Track: compare ways, move a slider, see what is true, two reports, blank list" |
+| Blank Excel list | One hundred empty lines with the three rules built in. No data in it | "the blank Excel list is blank, marked, and its status rules are in place". All seven statuses were also recalculated in LibreOffice |
+| Grow tab | Five stages, a six-question check of your own section, three years to play with undo, six ready ways to compare | "what the ready paths say is what the results show"; browser "Grow: stages, self-check, three years of your own, undo, compare" |
+| Two new engine settings | How long returned work goes unnoticed, and time given to learning or reporting. Off by default: all 195 Strategy results came out the same as before | `tests/growth-live.test.ts`, `tests/strategy-live.test.ts` |
+
+The results in `src/content/results.json` are worked out in advance by `npm run results` (about 76 seconds). Tests replay a sample and fail if the engine has changed. Your own three years in Grow, and any changed slider in Track, always run live.
 
 ## What version 2.1 added
 
@@ -61,6 +73,7 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 | Three simulated years, one run, with other checks running | 2.1 s |
 | Strategy: one quarter of the year, with the same quarter unchanged | 0.2 to 0.3 s |
 | Strategy: compare a full year in 12 versions | 1.4 to 3.9 s |
+| Track: move a slider, see five ways again (60 runs) | 2.8 to 5.3 s |
 | 100 matched pairs, 12 weeks, three options, with other checks running | 7.9 s |
 | 1,000 matched pairs, 12 weeks, two options (measured on version 1) | 42 s; longest pause on screen 71 ms |
 
@@ -80,11 +93,15 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 - Meeting agenda and follow-up owner as settings. Purpose, people, frequency, day, length and preparation can be set.
 - Sliders for stakeholder rivalry, credit and blame.
 - Hints in Crisis. The brief asks for no spoilers in one place and optional hints in another. Learning has hints, Crisis has none.
-- Research links. Only one of the 13 outside articles in the library was read. The six sources named in Strategy were seen in search results only, because this environment could not open the pages. Both are marked on screen. No source sets a number in the game.
+- Research links. Only one of the 13 outside articles in the library was read. The sources named in Strategy, Track and Grow were seen in search results only, because this environment could not open the pages. Both are marked on screen. No source sets a number in the game.
 
 ## Open issues
 
 - One quarter is mostly luck. Good decisions can still end in a flat quarter. The review says so and replays the lasting rules. One-off fixes, such as moving one date, are not replayed.
+- The minutes in Track and the learning speed in Grow are guesses. They are listed on the assumptions page. Test them against one real week.
+- In Track, better tracking hardly changes how many projects finish. That is how this model behaves. It has not been compared with a real section.
+- Grow does not show sponsors losing patience, people leaving or new hires.
+- The self-check in Grow is a thinking aid with six questions. It is not a recognised maturity assessment.
 - The fifteen Strategy cases each have one main reason. Real sections usually have a mix.
 - How strong each Strategy move is, is an assumption. The Strategy Partner always agrees to more review time after four weeks. In real life they may not.
 - The evidence shown in Strategy is a typical half-year in that section. The year then starts from the same first day in every version.
@@ -94,7 +111,7 @@ On the 4-core Linux test machine in Chromium. Your laptop will differ.
 
 ## Exact next task
 
-Open the game on the owner's Windows or Mac laptop, play one full quarter on Home, two problems in Strategy and three exercises in Train, download the Excel and PowerPoint files, and open both in Microsoft Office. Fix what breaks. Then add editable decision weights in `src/coach/coach.ts` (`rank`) and `src/ui/Pages.tsx` (`Consulting`).
+Open the game on the owner's Windows or Mac laptop, play one full quarter on Home, the three hard calls and two problems in Strategy, one path in Grow and three exercises in Train, download the blank Excel list and the Excel and PowerPoint reports, and open both in Microsoft Office. Fix what breaks. Then add editable decision weights in `src/coach/coach.ts` (`rank`) and `src/ui/Pages.tsx` (`Consulting`).
 
 ## Start here (Codex or Claude Code)
 
@@ -105,15 +122,16 @@ npm run dev          # http://localhost:4317
 npm test             # engine, content, saves, files
 npm run build        # writes play/index.html, which is committed
 npm run outcomes     # after any engine or case change: redo the Strategy results
+npm run results      # the same for the hard calls, Track and Grow
 npm run e2e          # browser checks on the built file; needs Playwright with Chromium
 ```
 
 | Folder | Holds |
 |---|---|
 | `src/engine` | Simulation rules. No screen code. Same seed, same result |
-| `src/content` | `problems.ts` Strategy cases and moves, scenarios, assumptions, changes, practice cards, stakeholders |
-| `src/nlp`, `src/coach` | Typed commands; advice, diagnosis and debriefs. `turns.ts` weekly play, `calls.ts` predictions, `dials.ts` control room, `strategy.ts` the Strategy year |
+| `src/content` | `problems.ts` Strategy cases and moves, `hard.ts`, `track.ts`, `grow.ts`, scenarios, assumptions, changes, practice cards, stakeholders |
+| `src/nlp`, `src/coach` | Typed commands; advice, diagnosis and debriefs. `turns.ts` weekly play, `calls.ts` predictions, `dials.ts` control room, `strategy.ts` the Strategy year, `hard.ts`, `track.ts` and `grow.ts` the version 3 models |
 | `src/reports`, `src/persistence` | Documents and files; saves and backups |
-| `src/ui` | Screens. `Home`, `Strategy`, `Train`, `Control` are the main four; `lab.ts` and `strat.ts` hold their state |
+| `src/ui` | Screens. `Home`, `Strategy`, `Train`, `Control` are the main four; `Hard`, `Track` and `Grow` came with version 3; `lab.ts`, `strat.ts` and `states.ts` hold their state |
 
 Rules to keep: approvals are never skippable, headcount stays at 30, nothing real is imported, every export says "Fictional simulation • Training only."

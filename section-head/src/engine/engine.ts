@@ -395,7 +395,7 @@ export class Sim {
     if (t.step === 'uat') { s.counters.uatFail++; const v = t.version, R = ['unit', 'uatdep', 'uat'].map(x => s.tasks[`${c.id}:${x}:v${v}`]); this.correct(c, t, R, .05, 'UAT defect'); return }
     t.status = 'returned'; t.attempt++; const rid = `${id}:reply${t.attempt}`, m = isrp ? 240 + 240 * this.u('rw', id, t.attempt) : 60 + 120 * this.u('rw', id, t.attempt), rt: Task = { id: rid, caseId: c.id, step: 'reply', name: `Answer ${GATE_NAMES[g]} comment`, kind: 'work', cat: 'rework', skill: c.skill, role: 'dev', effort: m, remain: m, status: 'hidden', deps: [], attempt: 1, version: t.version, recs: [], next: id, boost: .6, spent: 0, workedAt: 0, ev: t.ev }
     s.tasks[rid] = rt; c.tasks.push(rid); const b: Blocker = { id: 'B-' + rid, taskId: rid, caseId: c.id, occurred: s.t, category: r.category, hidden: true }; s.blockers.push(b)
-    let lag = Math.floor(this.u('lag', rid) * 5) + (P.lean ? 1 : 0); if (P.owners) lag = Math.min(lag, 2); if (P.style === 'close') lag = Math.min(lag, 1); this.at(lag ? addWorkdays(this.cfg.cal, s.t, lag) : s.t + 60, PRIO.discover, 'discover', b.id, 'Owner checked the review portal')
+    let lag = Math.floor(this.u('lag', rid) * (this.cfg.notice ?? 5)) + (P.lean ? 1 : 0); if (P.owners) lag = Math.min(lag, 2); if (P.style === 'close') lag = Math.min(lag, 1); this.at(lag ? addWorkdays(this.cfg.cal, s.t, lag) : s.t + 60, PRIO.discover, 'discover', b.id, 'Owner checked the review portal')
   }
   private thuResubmit(t: Task) {
     const s = this.s, cal = this.cfg.cal, d = dayOf(s.t), ok = s.t % DAY <= 720; let dd = nextWorkday(cal, d); if (!ok) dd = nextWorkday(cal, dd); t.status = 'wait'; t.attempt++; t.recs.push({ attempt: t.attempt, version: 1, submittedAt: s.t, arrivedAt: s.t })
@@ -497,6 +497,7 @@ export class Sim {
       case 'request': sh(20); this.ev('request', `Decision requested from ${a.to}: ${a.what}. Nothing changes until it is approved.`, [], you); break
       case 'org': { const before = s.people.length; this.setSubs(a.subs); s.people.forEach(p => { if (p.role !== 'dev') p.debt += 240 }); this.refreshReserve(); this.refreshAi(); this.ev('org', `${a.subs} sub-leads now lead ${a.subs} teams. Seats stay at ${before}. Hands-on developers: ${this.devs().length}.`, [], you); break }
       case 'extra': if (c) { c.extraPool += a.hours * 60; this.ev('extra', `You asked for up to ${a.hours} voluntary extra hours on ${c.name}. People may decline.`, [c.id], you) } break
+      case 'load': for (const p of s.people) if (a.who === 'all' || p.role !== 'dev') p.debt += a.minutes; break
       case 'note': this.ev('note', a.text, [], you)
     }
     this.reqAlloc()

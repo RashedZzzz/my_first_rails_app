@@ -33,7 +33,7 @@ Everything else is under **More**: the operations floor, the workflow, 17 sectio
 
 ## Your first ten minutes
 
-1. **Home.** Skip the tour. Pick one of the three choices, then **Run the week**. Play two or three weeks. Select a team to ask why it is on or off track. Green means no problem was *reported*.
+1. **Home.** The short tour ends with "What is on your mind?". Pick an answer to go straight there, or run the section. Pick one of the three choices, then **Run the week**. Play two or three weeks. Select a team to ask why it is on or off track. Green means no problem was *reported*.
 2. **Track.** Read the table. Select **What is true** to see what you would not know. Then **What good looks like**, and download the blank list.
 3. **Strategy.** Open **When do I push back?** and answer it in all three situations. The best answer changes.
 4. **Grow.** Answer the six questions, then **Grow it from here**.

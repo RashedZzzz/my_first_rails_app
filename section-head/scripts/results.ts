@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { isMainThread, parentPort, Worker } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
 import { HRUNS, HSEED, looks, once, summary, type One } from '../src/coach/hard'
-import { PATHS, GRUNS, GSEED, growth, midHalf, type Half } from '../src/coach/grow'
+import { PATHS, GRUNS, GSEED, growth, midHalf, stageOf, type Half } from '../src/coach/grow'
 import { middle, play, SIZES, TRUNS, TSEED, USUAL, WAYS, type Line, type WayId } from '../src/coach/track'
 import { CALLS } from '../src/content/hard'
 import { ENGINE_VERSION } from '../src/engine/types'
@@ -19,7 +19,7 @@ if (isMainThread) {
   const jobs: Job[] = [...(on('hard') ? CALLS.flatMap(c => c.situations.flatMap(s => c.answers.flatMap(a => seq(HRUNS).map((i): Job => ['hard', `${c.id}.${s.id}.${a.id}`, i])))) : []), ...(on('grow') ? PATHS.flatMap(p => seq(GRUNS).map((i): Job => ['grow', p.id, i])) : []), ...(on('track') ? SIZES.flatMap(n => WAYS.flatMap(w => seq(TRUNS).map((i): Job => ['track', `${n}.${w}`, i]))) : [])], got: Record<string, any[]> = {}
   await Promise.all(seq(Math.min(4, availableParallelism())).map(() => new Promise<void>((ok, no) => { const w = new Worker(new URL(import.meta.url)), next = () => { const j = jobs.shift(); if (j) w.postMessage(j); else void w.terminate().then(() => ok()) }; w.on('error', no); w.on('message', ([[p, k, i], r]: [Job, unknown]) => { (got[p + '/' + k] ??= [])[i] = r; next() }); next() })))
   const hard = on('hard') ? { n: HRUNS, seed: HSEED, cells: Object.fromEntries(CALLS.map(c => [c.id, Object.fromEntries(c.situations.map(s => [s.id, Object.fromEntries(c.answers.map(a => [a.id, summary(got[`hard/${c.id}.${s.id}.${a.id}`] as One[], got[`hard/${c.id}.${s.id}.${c.still}`] as One[], c.measure)]))]))])), look: Object.fromEntries(CALLS.map(c => [c.id, Object.fromEntries(c.situations.map(s => [s.id, looks(got[`hard/${c.id}.${s.id}.${c.still}`] as One[])]))])) } : old.hard
-  const grow = on('grow') ? { n: GRUNS, seed: GSEED, paths: Object.fromEntries(PATHS.map(p => [p.id, midHalf(got['grow/' + p.id] as Half[][])])), one: Object.fromEntries(PATHS.map(p => [p.id, midHalf([got['grow/' + p.id][0]])])) } : old.grow
+  const grow = on('grow') ? { n: GRUNS, seed: GSEED, paths: Object.fromEntries(PATHS.map(p => [p.id, midHalf(got['grow/' + p.id] as Half[][])])), one: Object.fromEntries(PATHS.map(p => [p.id, midHalf([got['grow/' + p.id][0]])])), high: Object.fromEntries(PATHS.map(p => [p.id, (got['grow/' + p.id] as Half[][]).filter(r => stageOf(r[r.length - 1]) >= 4).length])) } : old.grow
   const track = on('track') ? { n: TRUNS, seed: TSEED, sizes: Object.fromEntries(SIZES.map(n => [n, Object.fromEntries(WAYS.map(w => [w, middle(got[`track/${n}.${w}`] as Line[])]))])) } : old.track
   writeFileSync(FILE, JSON.stringify({ engine: ENGINE_VERSION, hard, grow, track }) + '\n')
 } else parentPort!.on('message', (j: Job) => parentPort!.postMessage([j, work(j)]))

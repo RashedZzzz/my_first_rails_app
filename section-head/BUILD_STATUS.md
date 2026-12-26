@@ -1,7 +1,21 @@
 # Build status
 
-Version 3.0.0. Engine 1.3.0. Last full check: 26 December 2026.
-188 of 188 engine and content tests passed (`npm test`, 29 s). 35 of 35 browser checks passed (`npm run e2e`, 107 s).
+Version 3.1.0. Engine 1.3.0. Last full check: 26 December 2026.
+189 of 189 engine and content tests passed (`npm test`, 35 s). 37 of 37 browser checks passed (`npm run e2e`, 124 s).
+
+## What version 3.1 fixed
+
+Found by using the app as a first-time player, by pushing settings to their limits, and by replaying the lessons on versions of luck not used before.
+
+| Found | Fixed | Evidence |
+|---|---|---|
+| On a tablet the page slid sideways. On a phone the tables were squeezed and part of the menu was cut off | The menu slides, More always stays in reach, tables fit | browser "Small windows: tablet, phone and a zoomed laptop…" |
+| A new player had no hint where to start | The tour ends with "What is on your mind?" and opens the right place | browser "First visit…" |
+| The Grow lesson claimed too much for one path. In 32 new versions "four basics" had fewer open projects than "one stage at a time" in 31 after two years and in 26 after three, but dates were kept about equally often by the end | The text now says so, and shows how many of 16 versions ended at stage 4 or 5 | `tests/growth.test.ts`: "the lesson of the paths is not only luck…" |
+| Some sentences in Track were odd at extreme settings, such as "0 projects are stuck, and you know about all of them" | Rewritten. Track now also says when a list would not help yet, and what the short report misses | browser "Track: compare ways…" |
+| The self-check ended without a next step in the game | "Practise this" opens the matching part | browser "First visit…" |
+
+The hard calls and the order of the five tracking ways were also replayed on new luck. 17 of 18 hard-call results stayed the same. In the other one, a second good answer ("Yes, if the other Horizon projects wait") kept its promise in 18 of 20 versions but was no longer counted among the best.
 
 ## What version 3 added
 

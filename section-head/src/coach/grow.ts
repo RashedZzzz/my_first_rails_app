@@ -56,11 +56,11 @@ export const PATHS: Ready[] = [
   { id: 'slow', name: 'One habit each half-year', say: 'Never rush. One change at a time.', learn: 'Each step works, but three years pass before there are enough of them.', path: [['owner'], ['lean'], ['decline'], ['margin'], ['quality'], ['bundle']] },
   { id: 'all', name: 'Everything at once', say: 'Launch all eleven habits in week one.', learn: 'For ten months everyone is learning and nothing works yet. In real life, many sponsors stop such a plan before it pays off.', path: [HABITS.map(x => x.id)] },
   { id: 'step', name: 'One stage at a time', say: 'Two or three habits each half-year, in order.', learn: 'Calm and safe. Each stage holds before the next one starts.', path: [of(2), of(3), of(4), of(5)] },
-  { id: 'fast', name: 'Four basics, then keep going', say: 'See the work, stop reports, say no and promise honestly. Then the rest.', learn: 'The quickest here. It asks more of your leads in the first half-year.', path: [['owner', 'lean', 'decline', 'margin'], ['precheck', 'bundle', 'quality', 'share'], of(5)] },
+  { id: 'fast', name: 'Four basics, then keep going', say: 'See the work, stop reports, say no and promise honestly. Then the rest.', learn: 'Fewest open projects from the first half-year to the last. One stage at a time ends about as mature, with less strain at the start.', path: [['owner', 'lean', 'decline', 'margin'], ['precheck', 'bundle', 'quality', 'share'], of(5)] },
 ]
 export const GRUNS = 16, GSEED = 41
-/** `one` is the first version alone, so a test can play it again and compare. */
-export interface GrowData { n: number; seed: number; paths: Record<string, Half[]>; one: Record<string, Half[]> }
+/** `one` is the first version alone, so a test can play it again and compare. `high` counts the versions that end at stage 4 or 5. */
+export interface GrowData { n: number; seed: number; paths: Record<string, Half[]>; one: Record<string, Half[]>; high: Record<string, number> }
 /** Reads six answers. The first weak area in the order of the stages decides where a section stands. */
 export function profile(a: number[]) {
   const ok = SELF.map((s, i) => a[i] >= 2), hold = [2, 3, 4, 5].find(n => SELF.some((s, i) => s.stage === n && !ok[i])), stage = hold ? hold - 1 : 5, open = SELF.map((s, i) => ({ s, i, v: a[i] })).filter(x => x.v < 3), first = open.filter(x => x.v < 2)[0] ?? open[0]

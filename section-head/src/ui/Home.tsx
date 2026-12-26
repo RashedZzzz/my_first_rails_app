@@ -9,7 +9,7 @@ import { summarise, type Row } from '../engine/compare'
 import { move } from '../coach/dials'
 import { luck } from './lab'
 import { Chart, Modal, Tbl } from './bits'
-import { useGame } from './store'
+import { useGame, type ViewId } from './store'
 const ICON: Record<Level, string> = { ok: '✓', watch: '◷', help: '!' }
 export const Sign = ({ level, word }: { level: Level; word?: string }) => <span className={'sign ' + level}><i aria-hidden="true">{ICON[level]}</i>{word ?? WORD[level]}</span>
 const TINT: Record<Pid, [string, string, string]> = { wave: ['#d3ece7', '#b9dfd8', '#a5cfc7'], bridge: ['#f4dcc9', '#ebcab0', '#dcb596'], horizon: ['#dcdcf1', '#cac9e8', '#b5b4da'], workshop: ['#f0e6bd', '#e6d89e', '#d4c37f'] }
@@ -59,8 +59,8 @@ function Why({ h, close }: { h: Health; close: () => void }) {
     <div className="btns">{can && !asked && <button className="pri" onClick={() => g.askTeam(h.pid)}>Ask the lead what is waiting</button>}<button onClick={() => { close(); g.sel = { k: 'team', id: h.pid }; g.drawer = true; g.go('floor') }}>See the team on the floor</button></div></Modal>
 }
 function Welcome() {
-  const g = useGame(), S = [['You run this section', 'Four teams, thirty people. Green means no problem was reported. Select a team to ask why.'], ['One decision a week', 'Read it, pick one of three, run the week. Twelve weeks make a quarter.'], ['Then go further', 'Strategy has the hard decisions. Grow shows how a department matures. Track shows how to follow many projects. Train gives you two-minute exercises.']], [i, set] = useState(0), end = () => { g.set.tour = false; g.keep() }
-  return <div className={'tour hp' + i} role="dialog" aria-label="Short tour"><small>{i + 1} of {S.length}</small><b>{S[i][0]}</b><p>{S[i][1]}</p><div className="btns"><button className="pri" onClick={() => i < S.length - 1 ? set(i + 1) : end()}>{i < S.length - 1 ? 'Next' : 'Start'}</button><button className="link" onClick={end}>Skip the tour</button></div></div>
+  const g = useGame(), S = [['You run this section', 'Four teams, thirty people. Green means no problem was reported. Select a team to ask why.'], ['One decision a week', 'Read it, pick one of three, run the week. Twelve weeks make a quarter.'], ['What is on your mind?', 'Start there. Everything stays in the menu.']], MIND: [string, ViewId][] = [['I cannot see where my projects are', 'track'], ['My section is new, or still growing', 'grow'], ['I have a hard decision to make', 'strategy']], [i, set] = useState(0), end = () => { g.set.tour = false; g.keep() }
+  return <div className={'tour hp' + i} role="dialog" aria-label="Short tour"><small>{i + 1} of {S.length}</small><b>{S[i][0]}</b><p>{S[i][1]}</p>{i === 2 && <div className="mind">{MIND.map(([t, v]) => <button key={v} onClick={() => { end(); g.nav(v) }}>{t}</button>)}</div>}<div className="btns"><button className="pri" onClick={() => i < S.length - 1 ? set(i + 1) : end()}>{i < S.length - 1 ? 'Next' : 'Just run the section'}</button>{i < 2 && <button className="link" onClick={end}>Skip the tour</button>}</div></div>
 }
 const pct = (a: number, b: number) => Math.round((a / Math.max(1, b)) * 100)
 function QuarterEnd() {

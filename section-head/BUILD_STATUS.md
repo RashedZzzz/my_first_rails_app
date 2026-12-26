@@ -13,7 +13,7 @@ Found by using the app as a first-time player, by pushing settings to their limi
 | A new player had no hint where to start | The tour ends with "What is on your mind?" and opens the right place | browser "First visit…" |
 | The Grow lesson claimed too much for one path. In 32 new versions "four basics" had fewer open projects than "one stage at a time" in 31 after two years and in 26 after three, but dates were kept about equally often by the end | The text now says so, and shows how many of 16 versions ended at stage 4 or 5 | `tests/growth.test.ts`: "the lesson of the paths is not only luck…" |
 | Some sentences in Track were odd at extreme settings, such as "0 projects are stuck, and you know about all of them" | Rewritten. Track now also says when a list would not help yet, and what the short report misses | browser "Track: compare ways…" |
-| The self-check ended without a next step in the game | "Practise this" opens the matching part | browser "First visit…" |
+| The self-check ended without a next step in the game | "Practise this" opens the matching part for four of the six areas. Quality and getting better have none yet | browser "First visit…" |
 
 The hard calls and the order of the five tracking ways were also replayed on new luck. 17 of 18 hard-call results stayed the same. In the other one, a second good answer ("Yes, if the other Horizon projects wait") kept its promise in 18 of 20 versions but was no longer counted among the best.
 
